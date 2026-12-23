@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -9,741 +10,193 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
-:root {
-    --bg:#050908;
-    --panel:#0c1511;
-    --green:#00e58a;
-    --green2:#00a968;
-    --gold:#d7b56d;
-    --text:#f1fff7;
-    --muted:#91a69a;
-    --border:rgba(0,229,138,.2);
+:root{
+--bg:#050908;--panel:#0c1511;--green:#00e58a;--green2:#00a968;
+--gold:#d7b56d;--text:#f1fff7;--muted:#91a69a;
+--border:rgba(0,229,138,.2)
 }
-
-* {
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-body {
-    font-family:'Cairo',sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    min-height:100vh;
-    overflow-x:hidden;
-}
-
-body:before {
-    content:"";
-    position:fixed;
-    inset:0;
-    background:
-        radial-gradient(circle at 15% 15%,rgba(0,229,138,.09),transparent 35%),
-        radial-gradient(circle at 85% 85%,rgba(0,169,104,.08),transparent 35%);
-    pointer-events:none;
-    z-index:-1;
-}
-
-button,input,textarea {
-    font-family:inherit;
-}
-
-button {
-    cursor:pointer;
-}
-
-.hidden {
-    display:none!important;
-}
-
-/* HEADER */
-
-header {
-    padding:17px 5%;
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    border-bottom:1px solid var(--border);
-    background:rgba(5,9,8,.95);
-    position:sticky;
-    top:0;
-    z-index:10;
-    backdrop-filter:blur(15px);
-}
-
-.logo {
-    font-size:22px;
-    font-weight:900;
-    color:var(--green);
-    text-shadow:0 0 15px rgba(0,229,138,.4);
-}
-
-.logo span {
-    color:var(--gold);
-}
-
-.header-btn,.small-btn {
-    border:1px solid var(--border);
-    background:var(--panel);
-    color:var(--green);
-    padding:9px 16px;
-    border-radius:10px;
-}
-
-/* LOGIN */
-
-.auth-container {
-    width:min(440px,92%);
-    margin:65px auto;
-    padding:30px;
-    background:linear-gradient(145deg,#101d16,#080e0b);
-    border:1px solid var(--border);
-    border-radius:22px;
-    box-shadow:0 0 40px rgba(0,229,138,.07);
-}
-
-.auth-logo {
-    text-align:center;
-    margin-bottom:25px;
-}
-
-.auth-logo h1 {
-    color:var(--green);
-    font-size:29px;
-    font-weight:900;
-}
-
-.auth-logo p {
-    color:var(--muted);
-    font-size:13px;
-}
-
-.auth-container h2 {
-    text-align:center;
-    margin-bottom:20px;
-    font-size:21px;
-}
-
-.field {
-    margin-bottom:15px;
-}
-
-.field label {
-    display:block;
-    margin-bottom:7px;
-    color:#b8cfc1;
-    font-size:13px;
-}
-
-.field input,.field textarea {
-    width:100%;
-    padding:13px;
-    background:#050b08;
-    border:1px solid #263a2e;
-    border-radius:10px;
-    color:white;
-    outline:none;
-}
-
-.field textarea {
-    min-height:150px;
-    resize:vertical;
-    line-height:2;
-}
-
-.field input:focus,.field textarea:focus {
-    border-color:var(--green);
-    box-shadow:0 0 10px rgba(0,229,138,.12);
-}
-
-.main-btn {
-    width:100%;
-    padding:13px;
-    border:0;
-    border-radius:10px;
-    background:linear-gradient(90deg,var(--green2),var(--green));
-    color:#00170d;
-    font-size:16px;
-    font-weight:900;
-    margin-top:8px;
-    transition:.3s;
-}
-
-.main-btn:hover {
-    box-shadow:0 0 22px rgba(0,229,138,.35);
-    transform:translateY(-2px);
-}
-
-.switch {
-    text-align:center;
-    color:var(--muted);
-    margin-top:20px;
-    font-size:13px;
-}
-
-.switch span {
-    color:var(--green);
-    cursor:pointer;
-    font-weight:bold;
-}
-
-.message,.status-text {
-    margin-top:13px;
-    text-align:center;
-    font-size:13px;
-    color:var(--gold);
-    line-height:1.9;
-    overflow-wrap:anywhere;
-}
-
-/* DASHBOARD */
-
-#dashboard {
-    padding:25px 5%;
-}
-
-.welcome {
-    background:linear-gradient(110deg,#10271b,#09110d);
-    border:1px solid var(--border);
-    border-radius:20px;
-    padding:25px;
-    margin-bottom:25px;
-}
-
-.welcome h1 {
-    font-size:25px;
-    margin-bottom:8px;
-}
-
-.welcome h1 span {
-    color:var(--green);
-}
-
-.welcome p {
-    color:var(--muted);
-    font-size:14px;
-}
-
-.badge {
-    display:inline-block;
-    margin-top:15px;
-    padding:6px 14px;
-    background:rgba(0,229,138,.1);
-    color:var(--green);
-    border:1px solid var(--border);
-    border-radius:20px;
-    font-size:12px;
-}
-
-.section-title {
-    color:var(--green);
-    margin:25px 0 17px;
-    font-size:21px;
-}
-
-/* HOME CARDS */
-
-.grid {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:15px;
-}
-
-.card {
-    min-height:165px;
-    padding:17px 10px;
-    border-radius:21px;
-    background:linear-gradient(145deg,#10251a,#09110d);
-    border:1px solid rgba(0,229,138,.25);
-    box-shadow:0 5px 15px rgba(0,0,0,.35);
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    transition:.25s;
-}
-
-.card:hover {
-    transform:translateY(-4px);
-    border-color:var(--green);
-    box-shadow:0 0 18px rgba(0,229,138,.16);
-}
-
-.card .icon {
-    width:62px;
-    height:62px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    font-size:37px;
-    margin-bottom:10px;
-    border-radius:17px;
-    background:rgba(0,229,138,.09);
-}
-
-.card h3 {
-    color:var(--gold);
-    font-size:15px;
-    font-weight:900;
-    margin-bottom:5px;
-}
-
-.card p {
-    display:none;
-}
-
-.card .open-btn {
-    width:90%;
-    margin-top:10px;
-    padding:8px;
-    font-size:12px;
-    border-radius:12px;
-    background:rgba(0,229,138,.10);
-    border:1px solid var(--border);
-    color:var(--green);
-}
-
-/* PANELS */
-
-.owner-panel,.content-panel {
-    margin-top:25px;
-    padding:22px;
-    border:1px solid rgba(215,181,109,.35);
-    background:rgba(215,181,109,.04);
-    border-radius:16px;
-}
-
-.owner-panel h3 {
-    color:var(--gold);
-    margin-bottom:12px;
-}
-
-.subject-item,.lesson-item {
-    padding:20px;
-    border-radius:17px;
-    background:linear-gradient(145deg,#102019,#0a110d);
-    border:1px solid var(--border);
-    margin-top:13px;
-}
-
-.subject-item h3,.lesson-item h3 {
-    color:var(--green);
-    margin-bottom:7px;
-}
-
-.subject-item p,.lesson-item p {
-    color:var(--muted);
-    font-size:13px;
-    line-height:1.9;
-}
-
-.subject-actions {
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin-top:13px;
-}
-
-.delete-btn {
-    color:#ff8585;
-    border-color:rgba(255,100,100,.3);
-}
-
-.cancel-btn {
-    color:var(--gold);
-    border-color:rgba(215,181,109,.3);
-}
-
-.open-btn {
-    margin-top:13px;
-    width:100%;
-    padding:10px;
-    background:rgba(0,229,138,.1);
-    border:1px solid var(--border);
-    color:var(--green);
-    border-radius:9px;
-    font-weight:bold;
-}
-
-.lesson-content {
-    white-space:pre-wrap;
-    line-height:2.2;
-    color:#e0eee5;
-    margin-top:15px;
-    overflow-wrap:anywhere;
-}
-
-.resource-link {
-    display:inline-block;
-    color:var(--green);
-    border:1px solid var(--border);
-    padding:9px 14px;
-    border-radius:9px;
-    text-decoration:none;
-    margin:12px 5px 0 0;
-}
-
-.back-btn {
-    background:transparent;
-    color:var(--gold);
-    border:1px solid rgba(215,181,109,.4);
-    padding:9px 16px;
-    border-radius:9px;
-    margin-bottom:15px;
-}
-
-footer {
-    text-align:center;
-    padding:30px;
-    color:#63776a;
-    font-size:12px;
-    border-top:1px solid var(--border);
-    margin-top:45px;
-}
-
-/* MOBILE */
-
-@media(max-width:600px) {
-    header {
-        padding:14px 4%;
-    }
-
-    .logo {
-        font-size:18px;
-    }
-
-    .auth-container {
-        padding:22px;
-        margin:35px auto;
-    }
-
-    #dashboard {
-        padding:18px 4%;
-    }
-
-    .welcome {
-        padding:20px;
-    }
-
-    .welcome h1 {
-        font-size:21px;
-    }
-
-    .grid {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:12px;
-    }
-
-    .card {
-        min-height:155px;
-        padding:13px 7px;
-        border-radius:19px;
-    }
-
-    .card .icon {
-        width:55px;
-        height:55px;
-        font-size:33px;
-    }
-
-    .card h3 {
-        font-size:13px;
-    }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(circle at 15% 15%,rgba(0,229,138,.09),transparent 35%),radial-gradient(circle at 85% 85%,rgba(0,169,104,.08),transparent 35%);pointer-events:none;z-index:-1}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+header{padding:17px 5%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);background:rgba(5,9,8,.95);position:sticky;top:0;z-index:10;backdrop-filter:blur(15px)}
+.logo{font-size:22px;font-weight:900;color:var(--green);text-shadow:0 0 15px rgba(0,229,138,.4)}
+.logo span{color:var(--gold)}
+.header-btn,.small-btn{border:1px solid var(--border);background:var(--panel);color:var(--green);padding:9px 16px;border-radius:10px}
+.auth-container{width:min(440px,92%);margin:65px auto;padding:30px;background:linear-gradient(145deg,#101d16,#080e0b);border:1px solid var(--border);border-radius:22px;box-shadow:0 0 40px rgba(0,229,138,.07)}
+.auth-logo{text-align:center;margin-bottom:25px}
+.auth-logo h1{color:var(--green);font-size:29px;font-weight:900}
+.auth-logo p{color:var(--muted);font-size:13px}
+.auth-container h2{text-align:center;margin-bottom:20px;font-size:21px}
+.field{margin-bottom:15px}
+.field label{display:block;margin-bottom:7px;color:#b8cfc1;font-size:13px}
+.field input,.field textarea{width:100%;padding:13px;background:#050b08;border:1px solid #263a2e;border-radius:10px;color:white;outline:none}
+.field textarea{min-height:150px;resize:vertical;line-height:2}
+.field input:focus,.field textarea:focus{border-color:var(--green);box-shadow:0 0 10px rgba(0,229,138,.12)}
+.field input[type=file]{padding:10px}
+.main-btn{width:100%;padding:13px;border:0;border-radius:10px;background:linear-gradient(90deg,var(--green2),var(--green));color:#00170d;font-size:16px;font-weight:900;margin-top:8px;transition:.3s}
+.main-btn:hover{box-shadow:0 0 22px rgba(0,229,138,.35);transform:translateY(-2px)}
+.switch{text-align:center;color:var(--muted);margin-top:20px;font-size:13px}
+.switch span{color:var(--green);cursor:pointer;font-weight:bold}
+.message,.status-text{margin-top:13px;text-align:center;font-size:13px;color:var(--gold);line-height:1.9;overflow-wrap:anywhere}
+#dashboard{padding:25px 5%}
+.welcome{background:linear-gradient(110deg,#10271b,#09110d);border:1px solid var(--border);border-radius:20px;padding:25px;margin-bottom:25px}
+.welcome h1{font-size:25px;margin-bottom:8px}
+.welcome h1 span{color:var(--green)}
+.welcome p{color:var(--muted);font-size:14px}
+.badge{display:inline-block;margin-top:15px;padding:6px 14px;background:rgba(0,229,138,.1);color:var(--green);border:1px solid var(--border);border-radius:20px;font-size:12px}
+.section-title{color:var(--green);margin:25px 0 17px;font-size:21px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.card{min-height:165px;padding:17px 10px;border-radius:21px;background:linear-gradient(145deg,#10251a,#09110d);border:1px solid rgba(0,229,138,.25);box-shadow:0 5px 15px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:.25s}
+.card:hover{transform:translateY(-4px);border-color:var(--green);box-shadow:0 0 18px rgba(0,229,138,.16)}
+.card .icon{width:62px;height:62px;display:flex;align-items:center;justify-content:center;font-size:37px;margin-bottom:10px;border-radius:17px;background:rgba(0,229,138,.09)}
+.card h3{color:var(--gold);font-size:15px;font-weight:900;margin-bottom:5px}
+.card p{display:none}
+.card .open-btn{width:90%;margin-top:10px;padding:8px;font-size:12px;border-radius:12px;background:rgba(0,229,138,.10);border:1px solid var(--border);color:var(--green)}
+.owner-panel,.content-panel{margin-top:25px;padding:22px;border:1px solid rgba(215,181,109,.35);background:rgba(215,181,109,.04);border-radius:16px}
+.owner-panel h3{color:var(--gold);margin-bottom:12px}
+.subject-item,.lesson-item{padding:20px;border-radius:17px;background:linear-gradient(145deg,#102019,#0a110d);border:1px solid var(--border);margin-top:13px}
+.subject-item h3,.lesson-item h3{color:var(--green);margin-bottom:7px}
+.subject-item p,.lesson-item p{color:var(--muted);font-size:13px;line-height:1.9}
+.subject-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.delete-btn{color:#ff8585;border-color:rgba(255,100,100,.3)}
+.cancel-btn{color:var(--gold);border-color:rgba(215,181,109,.3)}
+.open-btn{margin-top:13px;width:100%;padding:10px;background:rgba(0,229,138,.1);border:1px solid var(--border);color:var(--green);border-radius:9px;font-weight:bold}
+.lesson-content{white-space:pre-wrap;line-height:2.2;color:#e0eee5;margin-top:15px;overflow-wrap:anywhere}
+.resource-link{display:inline-block;color:var(--green);border:1px solid var(--border);padding:9px 14px;border-radius:9px;text-decoration:none;margin:12px 5px 0 0}
+.back-btn{background:transparent;color:var(--gold);border:1px solid rgba(215,181,109,.4);padding:9px 16px;border-radius:9px;margin-bottom:15px}
+footer{text-align:center;padding:30px;color:#63776a;font-size:12px;border-top:1px solid var(--border);margin-top:45px}
+@media(max-width:600px){
+header{padding:14px 4%}.logo{font-size:18px}
+.auth-container{padding:22px;margin:35px auto}
+#dashboard{padding:18px 4%}.welcome{padding:20px}
+.welcome h1{font-size:21px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{min-height:155px;padding:13px 7px;border-radius:19px}
+.card .icon{width:55px;height:55px;font-size:33px}
+.card h3{font-size:13px}
 }
 </style>
 </head>
 
 <body>
-
 <header>
-    <div class="logo">༺ <span>رحلة البكالوريا</span> ༻</div>
-
-    <button class="header-btn" id="logoutBtn"
-        onclick="logout()" style="display:none">
-        تسجيل الخروج
-    </button>
+<div class="logo">༺ <span>رحلة البكالوريا</span> ༻</div>
+<button class="header-btn" id="logoutBtn" onclick="logout()" style="display:none">تسجيل الخروج</button>
 </header>
 
-<!-- LOGIN AREA -->
-
 <section id="authArea">
-    <div class="auth-container">
+<div class="auth-container">
+<div class="auth-logo">
+<h1>رحلة البكالوريا</h1>
+<p>رحلتك نحو التفوق تبدأ من هنا</p>
+</div>
 
-        <div class="auth-logo">
-            <h1>رحلة البكالوريا</h1>
-            <p>رحلتك نحو التفوق تبدأ من هنا</p>
-        </div>
+<div id="loginForm">
+<h2>تسجيل الدخول</h2>
+<div class="field"><label>البريد الإلكتروني</label><input type="email" id="loginEmail" placeholder="أدخل بريدك الإلكتروني"></div>
+<div class="field"><label>كلمة المرور</label><input type="password" id="loginPassword" placeholder="كلمة المرور"></div>
+<button class="main-btn" onclick="login()">دخول المنصة</button>
+<div class="switch">ليس لديك حساب؟ <span onclick="showRegister()">إنشاء حساب جديد</span></div>
+</div>
 
-        <div id="loginForm">
-            <h2>تسجيل الدخول</h2>
-
-            <div class="field">
-                <label>البريد الإلكتروني</label>
-                <input type="email" id="loginEmail"
-                    placeholder="أدخل بريدك الإلكتروني">
-            </div>
-
-            <div class="field">
-                <label>كلمة المرور</label>
-                <input type="password" id="loginPassword"
-                    placeholder="كلمة المرور">
-            </div>
-
-            <button class="main-btn" onclick="login()">
-                دخول المنصة
-            </button>
-
-            <div class="switch">
-                ليس لديك حساب؟
-                <span onclick="showRegister()">إنشاء حساب جديد</span>
-            </div>
-        </div>
-
-        <div id="registerForm" class="hidden">
-            <h2>إنشاء حساب طالب</h2>
-
-            <div class="field">
-                <label>الاسم بالكامل</label>
-                <input type="text" id="regName"
-                    placeholder="اسم الطالب">
-            </div>
-
-            <div class="field">
-                <label>البريد الإلكتروني</label>
-                <input type="email" id="regEmail"
-                    placeholder="البريد الإلكتروني">
-            </div>
-
-            <div class="field">
-                <label>كلمة المرور</label>
-                <input type="password" id="regPassword"
-                    placeholder="6 أحرف على الأقل">
-            </div>
-
-            <button class="main-btn" onclick="register()">
-                إنشاء الحساب
-            </button>
-
-            <div class="switch">
-                لديك حساب بالفعل؟
-                <span onclick="showLogin()">تسجيل الدخول</span>
-            </div>
-        </div>
-
-        <div class="message" id="authMessage"></div>
-    </div>
+<div id="registerForm" class="hidden">
+<h2>إنشاء حساب طالب</h2>
+<div class="field"><label>الاسم بالكامل</label><input type="text" id="regName" placeholder="اسم الطالب"></div>
+<div class="field"><label>البريد الإلكتروني</label><input type="email" id="regEmail" placeholder="البريد الإلكتروني"></div>
+<div class="field"><label>كلمة المرور</label><input type="password" id="regPassword" placeholder="6 أحرف على الأقل"></div>
+<button class="main-btn" onclick="register()">إنشاء الحساب</button>
+<div class="switch">لديك حساب بالفعل؟ <span onclick="showLogin()">تسجيل الدخول</span></div>
+</div>
+<div class="message" id="authMessage"></div>
+</div>
 </section>
-
-<!-- DASHBOARD -->
 
 <section id="dashboard" class="hidden">
+<div class="welcome">
+<h1>أهلًا بك في <span>رحلة البكالوريا</span></h1>
+<p id="studentName"></p>
+<div class="badge" id="accountBadge"></div>
+</div>
 
-    <div class="welcome">
-        <h1>أهلًا بك في <span>رحلة البكالوريا</span></h1>
-        <p id="studentName"></p>
-        <div class="badge" id="accountBadge"></div>
-    </div>
+<div id="homeView">
+<h2 class="section-title">🚀 الأقسام الرئيسية</h2>
+<div class="grid">
+<div class="card"><div class="icon">📚</div><h3>المواد الدراسية</h3><button class="open-btn" onclick="showSubjects()">عرض المواد</button></div>
+<div class="card"><div class="icon">📝</div><h3>الشرح النصي</h3><button class="open-btn" onclick="showSubjects()">عرض الشرح</button></div>
+<div class="card"><div class="icon">📄</div><h3>مكتبة PDF</h3><button class="open-btn" onclick="showPDFLibrary()">فتح المكتبة</button></div>
+<div class="card"><div class="icon">🎬</div><h3>فيديوهات الشرح</h3><button class="open-btn" onclick="showSubjects()">مشاهدة الفيديوهات</button></div>
+<div class="card"><div class="icon">📋</div><h3>الامتحانات</h3><button class="open-btn" onclick="comingSoon()">قريبًا</button></div>
+<div class="card"><div class="icon">🏆</div><h3>درجاتي وتقديري</h3><button class="open-btn" onclick="comingSoon()">قريبًا</button></div>
+<div class="card"><div class="icon">👤</div><h3>ملفي الشخصي</h3><button class="open-btn" onclick="comingSoon()">قريبًا</button></div>
+</div>
 
-    <!-- HOME -->
+<div class="owner-panel hidden" id="ownerPanel">
+<h3>👑 لوحة تحكم المالك</h3>
+<p>إدارة المواد والدروس التعليمية.</p>
+<button class="open-btn" onclick="showSubjects()">إدارة المواد والدروس</button>
+</div>
+</div>
 
-    <div id="homeView">
+<div id="subjectsView" class="hidden">
+<button class="back-btn" onclick="goHome()">← العودة للرئيسية</button>
+<h2 class="section-title">📚 المواد الدراسية</h2>
+<div id="subjectsList"><p class="status-text">جاري تحميل المواد...</p></div>
+</div>
 
-        <h2 class="section-title">🚀 الأقسام الرئيسية</h2>
+<div id="lessonsView" class="hidden">
+<button class="back-btn" onclick="showSubjects()">← العودة للمواد</button>
+<h2 class="section-title" id="selectedSubjectTitle">الدروس</h2>
 
-        <div class="grid">
+<div class="owner-panel hidden" id="lessonAdminPanel">
+<h3 id="lessonFormTitle">➕ إضافة درس جديد</h3>
+<div class="field"><label>عنوان الدرس</label><input type="text" id="lessonTitle" placeholder="اكتب عنوان الدرس"></div>
+<div class="field"><label>الشرح النصي الكامل</label><textarea id="lessonContent" placeholder="اكتب شرح الدرس هنا..."></textarea></div>
+<div class="field"><label>رابط فيديو الشرح (اختياري)</label><input type="url" id="lessonVideo" placeholder="https://..."></div>
 
-            <div class="card">
-                <div class="icon">📚</div>
-                <h3>المواد الدراسية</h3>
-                <button class="open-btn" onclick="showSubjects()">
-                    عرض المواد
-                </button>
-            </div>
+<div class="field">
+<label>رفع ملف PDF من جهازك (اختياري — بحد أقصى 20 ميجابايت)</label>
+<input type="file" id="lessonPdfFile" accept=".pdf,application/pdf">
+<p class="status-text" id="pdfUploadStatus">يمكنك اختيار ملف PDF وسيتم رفعه تلقائيًا عند حفظ الدرس.</p>
+</div>
 
-            <div class="card">
-                <div class="icon">📝</div>
-                <h3>الشرح النصي</h3>
-                <button class="open-btn" onclick="showSubjects()">
-                    عرض الشرح
-                </button>
-            </div>
+<div class="field"><label>ترتيب الدرس</label><input type="number" id="lessonOrder" min="1" value="1"></div>
+<button class="main-btn" id="saveLessonBtn" onclick="saveLesson()">إضافة الدرس</button>
+<button class="small-btn cancel-btn hidden" id="cancelLessonBtn" onclick="cancelLessonEdit()">إلغاء التعديل</button>
+<div class="status-text" id="lessonMessage"></div>
+</div>
 
-            <div class="card">
-                <div class="icon">📄</div>
-                <h3>مكتبة PDF</h3>
-                <button class="open-btn" onclick="showSubjects()">
-                    فتح المكتبة
-                </button>
-            </div>
+<div id="lessonsList"><p class="status-text">جاري تحميل الدروس...</p></div>
+</div>
 
-            <div class="card">
-                <div class="icon">🎬</div>
-                <h3>فيديوهات الشرح</h3>
-                <button class="open-btn" onclick="showSubjects()">
-                    مشاهدة الفيديوهات
-                </button>
-            </div>
+<div id="lessonDetailView" class="hidden">
+<button class="back-btn" onclick="showLessons(currentSubject)">← العودة للدروس</button>
+<div class="content-panel">
+<h2 class="section-title" id="detailTitle"></h2>
+<div class="lesson-content" id="detailContent"></div>
+<div id="detailLinks"></div>
+</div>
+</div>
 
-            <div class="card">
-                <div class="icon">📋</div>
-                <h3>الامتحانات</h3>
-                <button class="open-btn" onclick="comingSoon()">
-                    قريبًا
-                </button>
-            </div>
-
-            <div class="card">
-                <div class="icon">🏆</div>
-                <h3>درجاتي وتقديري</h3>
-                <button class="open-btn" onclick="comingSoon()">
-                    قريبًا
-                </button>
-            </div>
-
-            <div class="card">
-                <div class="icon">👤</div>
-                <h3>ملفي الشخصي</h3>
-                <button class="open-btn" onclick="comingSoon()">
-                    قريبًا
-                </button>
-            </div>
-
-        </div>
-
-        <div class="owner-panel hidden" id="ownerPanel">
-            <h3>👑 لوحة تحكم المالك</h3>
-            <p>إدارة المواد والدروس التعليمية.</p>
-
-            <button class="open-btn" onclick="showSubjects()">
-                إدارة المواد والدروس
-            </button>
-        </div>
-
-    </div>
-
-    <!-- SUBJECTS -->
-
-    <div id="subjectsView" class="hidden">
-
-        <button class="back-btn" onclick="goHome()">
-            ← العودة للرئيسية
-        </button>
-
-        <h2 class="section-title">📚 المواد الدراسية</h2>
-
-        <div id="subjectsList">
-            <p class="status-text">جاري تحميل المواد...</p>
-        </div>
-
-    </div>
-
-    <!-- LESSONS -->
-
-    <div id="lessonsView" class="hidden">
-
-        <button class="back-btn" onclick="showSubjects()">
-            ← العودة للمواد
-        </button>
-
-        <h2 class="section-title" id="selectedSubjectTitle">
-            الدروس
-        </h2>
-
-        <div class="owner-panel hidden" id="lessonAdminPanel">
-
-            <h3 id="lessonFormTitle">➕ إضافة درس جديد</h3>
-
-            <div class="field">
-                <label>عنوان الدرس</label>
-                <input type="text" id="lessonTitle"
-                    placeholder="اكتب عنوان الدرس">
-            </div>
-
-            <div class="field">
-                <label>الشرح النصي الكامل</label>
-                <textarea id="lessonContent"
-                    placeholder="اكتب شرح الدرس هنا..."></textarea>
-            </div>
-
-            <div class="field">
-                <label>رابط فيديو الشرح (اختياري)</label>
-                <input type="url" id="lessonVideo"
-                    placeholder="https://...">
-            </div>
-
-            <div class="field">
-                <label>رابط ملف PDF (اختياري)</label>
-                <input type="url" id="lessonPdf"
-                    placeholder="https://...">
-            </div>
-
-            <div class="field">
-                <label>ترتيب الدرس</label>
-                <input type="number" id="lessonOrder"
-                    min="1" value="1">
-            </div>
-
-            <button class="main-btn" id="saveLessonBtn"
-                onclick="saveLesson()">
-                إضافة الدرس
-            </button>
-
-            <button class="small-btn cancel-btn hidden"
-                id="cancelLessonBtn" onclick="cancelLessonEdit()">
-                إلغاء التعديل
-            </button>
-
-            <div class="status-text" id="lessonMessage"></div>
-        </div>
-
-        <div id="lessonsList">
-            <p class="status-text">جاري تحميل الدروس...</p>
-        </div>
-
-    </div>
-
-    <!-- LESSON DETAILS -->
-
-    <div id="lessonDetailView" class="hidden">
-
-        <button class="back-btn"
-            onclick="showLessons(currentSubject)">
-            ← العودة للدروس
-        </button>
-
-        <div class="content-panel">
-
-            <h2 class="section-title" id="detailTitle"></h2>
-
-            <div class="lesson-content" id="detailContent"></div>
-
-            <div id="detailLinks"></div>
-
-        </div>
-    </div>
-
+<div id="pdfLibraryView" class="hidden">
+<button class="back-btn" onclick="goHome()">← العودة للرئيسية</button>
+<h2 class="section-title">📄 مكتبة ملفات PDF</h2>
+<div id="pdfLibraryList"><p class="status-text">جاري تحميل المكتبة...</p></div>
+</div>
 </section>
 
-<footer>
-    © 2026 رحلة البكالوريا | جميع الحقوق محفوظة
-</footer>
+<footer>© 2026 رحلة البكالوريا | جميع الحقوق محفوظة</footer>
 
 <script>
-
 /* SUPABASE SETTINGS */
-
 const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
-
 const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+const PDF_BUCKET = "study-pdfs";
+const MAX_PDF_SIZE = 20 * 1024 * 1024;
 
-const db = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-);
-
-/* GLOBAL VARIABLES */
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const authArea = document.getElementById("authArea");
 const dashboard = document.getElementById("dashboard");
@@ -753,627 +206,523 @@ let currentUser = null;
 let isOwner = false;
 let currentSubject = null;
 let editingLessonId = null;
+let editingOldPdfPath = null;
 
-/* MESSAGES */
+function message(text){authMessage.textContent=text}
+function lessonMessage(text){document.getElementById("lessonMessage").textContent=text}
+function comingSoon(){alert("هذا القسم سيتم تفعيله قريبًا بإذن الله.")}
 
-function message(text) {
-    authMessage.textContent = text;
+function showLogin(){
+ document.getElementById("loginForm").classList.remove("hidden");
+ document.getElementById("registerForm").classList.add("hidden");
+ message("");
 }
-
-function lessonMessage(text) {
-    document.getElementById("lessonMessage").textContent = text;
-}
-
-function comingSoon() {
-    alert("هذا القسم سيتم تفعيله قريبًا بإذن الله.");
-}
-
-/* AUTH FORMS */
-
-function showLogin() {
-    document.getElementById("loginForm").classList.remove("hidden");
-    document.getElementById("registerForm").classList.add("hidden");
-    message("");
-}
-
-function showRegister() {
-    document.getElementById("loginForm").classList.add("hidden");
-    document.getElementById("registerForm").classList.remove("hidden");
-    message("");
+function showRegister(){
+ document.getElementById("loginForm").classList.add("hidden");
+ document.getElementById("registerForm").classList.remove("hidden");
+ message("");
 }
 
 /* REGISTER */
+async function register(){
+ const name=document.getElementById("regName").value.trim();
+ const email=document.getElementById("regEmail").value.trim();
+ const password=document.getElementById("regPassword").value;
 
-async function register() {
+ if(!name||!email||!password){message("من فضلك أكمل جميع البيانات.");return}
+ if(password.length<6){message("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");return}
 
-    const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const password = document.getElementById("regPassword").value;
+ message("جاري إنشاء الحساب...");
+ const {data,error}=await db.auth.signUp({
+  email,password,options:{data:{full_name:name}}
+ });
 
-    if (!name || !email || !password) {
-        message("من فضلك أكمل جميع البيانات.");
-        return;
-    }
+ if(error){message("تعذر إنشاء الحساب: "+error.message);return}
 
-    if (password.length < 6) {
-        message("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
-        return;
-    }
-
-    message("جاري إنشاء الحساب...");
-
-    const {data,error} = await db.auth.signUp({
-        email,
-        password,
-        options: {
-            data: {
-                full_name:name
-            }
-        }
-    });
-
-    if (error) {
-        message("تعذر إنشاء الحساب: " + error.message);
-        return;
-    }
-
-    if (data.session && data.user) {
-
-        const created = await createProfile(data.user,name);
-
-        if (!created) {
-            message("تم إنشاء الحساب، لكن تعذر إنشاء ملف الطالب.");
-            return;
-        }
-
-        await openDashboard(data.user);
-
-    } else {
-
-        message("تم إنشاء الحساب. إذا طُلب تأكيد البريد، أكّد حسابك ثم سجل الدخول.");
-        showLogin();
-    }
+ if(data.session&&data.user){
+  const created=await createProfile(data.user,name);
+  if(!created){message("تم إنشاء الحساب، لكن تعذر إنشاء ملف الطالب.");return}
+  await openDashboard(data.user);
+ }else{
+  message("تم إنشاء الحساب. إذا طُلب تأكيد البريد، أكّد حسابك ثم سجل الدخول.");
+  showLogin();
+ }
 }
 
-/* CREATE PROFILE */
+async function createProfile(user,name){
+ const {data:profile,error:readError}=await db.from("profiles")
+  .select("id").eq("id",user.id).maybeSingle();
 
-async function createProfile(user,name) {
+ if(readError){console.error(readError);return false}
+ if(profile)return true;
 
-    const {data:profile,error:readError} = await db
-        .from("profiles")
-        .select("id")
-        .eq("id",user.id)
-        .maybeSingle();
-
-    if (readError) {
-        console.error(readError);
-        return false;
-    }
-
-    if (profile) return true;
-
-    const {error} = await db.from("profiles").insert({
-        id:user.id,
-        full_name:name,
-        grade:"تانية بكالوريا"
-    });
-
-    if (error) {
-        console.error(error);
-        return false;
-    }
-
-    return true;
+ const {error}=await db.from("profiles").insert({
+  id:user.id,full_name:name,grade:"تانية بكالوريا"
+ });
+ if(error){console.error(error);return false}
+ return true;
 }
 
 /* LOGIN */
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ if(!email||!password){message("أدخل البريد الإلكتروني وكلمة المرور.");return}
 
-async function login() {
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
-    if (!email || !password) {
-        message("أدخل البريد الإلكتروني وكلمة المرور.");
-        return;
-    }
-
-    message("جاري تسجيل الدخول...");
-
-    const {data,error} = await db.auth.signInWithPassword({
-        email,
-        password
-    });
-
-    if (error) {
-        message("تعذر تسجيل الدخول: " + error.message);
-        return;
-    }
-
-    await openDashboard(data.user);
+ message("جاري تسجيل الدخول...");
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message("تعذر تسجيل الدخول: "+error.message);return}
+ await openDashboard(data.user);
 }
 
 /* OPEN DASHBOARD */
+async function openDashboard(user){
+ message("جاري تحميل بيانات الحساب...");
+ currentUser=user;
 
-async function openDashboard(user) {
+ const {data:owner,error:ownerError}=await db.from("owner_access")
+  .select("id").eq("id",user.id).maybeSingle();
 
-    message("جاري تحميل بيانات الحساب...");
+ if(ownerError){message("تعذر التحقق من صلاحيات الحساب: "+ownerError.message);return}
+ isOwner=!!owner;
 
-    currentUser = user;
+ let name=user.user_metadata?.full_name||"طالب";
 
-    const {data:owner,error:ownerError} = await db
-        .from("owner_access")
-        .select("id")
-        .eq("id",user.id)
-        .maybeSingle();
+ if(!isOwner){
+  const {data:profile,error}=await db.from("profiles")
+   .select("full_name").eq("id",user.id).maybeSingle();
 
-    if (ownerError) {
-        message("تعذر التحقق من صلاحيات الحساب: " + ownerError.message);
-        return;
-    }
+  if(error){message("تعذر تحميل بيانات الطالب: "+error.message);return}
+  if(!profile){
+   const created=await createProfile(user,name);
+   if(!created){message("تعذر إنشاء ملف الطالب.");return}
+  }else{
+   name=profile.full_name||name;
+  }
+ }
 
-    isOwner = !!owner;
-
-    let name = user.user_metadata?.full_name || "طالب";
-
-    if (!isOwner) {
-
-        const {data:profile,error} = await db
-            .from("profiles")
-            .select("full_name")
-            .eq("id",user.id)
-            .maybeSingle();
-
-        if (error) {
-            message("تعذر تحميل بيانات الطالب: " + error.message);
-            return;
-        }
-
-        if (!profile) {
-
-            const created = await createProfile(user,name);
-
-            if (!created) {
-                message("تعذر إنشاء ملف الطالب.");
-                return;
-            }
-
-        } else {
-
-            name = profile.full_name || name;
-        }
-    }
-
-    authArea.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-
-    document.getElementById("logoutBtn").style.display = "block";
-
-    document.getElementById("studentName").textContent =
-        "مرحبًا " + name + "، نتمنى لك رحلة دراسية مليئة بالتفوق.";
-
-    document.getElementById("accountBadge").textContent =
-        isOwner ? "👑 المالك الرئيسي" : "🎓 طالب تانية بكالوريا";
-
-    document.getElementById("ownerPanel")
-        .classList.toggle("hidden",!isOwner);
-
-    document.getElementById("lessonAdminPanel")
-        .classList.toggle("hidden",!isOwner);
-
-    goHome();
+ authArea.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ document.getElementById("logoutBtn").style.display="block";
+ document.getElementById("studentName").textContent=
+  "مرحبًا "+name+"، نتمنى لك رحلة دراسية مليئة بالتفوق.";
+ document.getElementById("accountBadge").textContent=
+  isOwner?"👑 المالك الرئيسي":"🎓 طالب تانية بكالوريا";
+ document.getElementById("ownerPanel").classList.toggle("hidden",!isOwner);
+ document.getElementById("lessonAdminPanel").classList.toggle("hidden",!isOwner);
+ goHome();
 }
 
 /* NAVIGATION */
-
-function goHome() {
-    hideViews();
-    document.getElementById("homeView").classList.remove("hidden");
+function hideViews(){
+ ["homeView","subjectsView","lessonsView","lessonDetailView","pdfLibraryView"]
+ .forEach(id=>document.getElementById(id).classList.add("hidden"));
 }
-
-function hideViews() {
-    [
-        "homeView",
-        "subjectsView",
-        "lessonsView",
-        "lessonDetailView"
-    ].forEach(id => {
-        document.getElementById(id).classList.add("hidden");
-    });
+function goHome(){
+ hideViews();
+ document.getElementById("homeView").classList.remove("hidden");
+}
+async function showSubjects(){
+ hideViews();
+ document.getElementById("subjectsView").classList.remove("hidden");
+ await loadSubjects();
 }
 
 /* SUBJECTS */
+async function loadSubjects(){
+ const list=document.getElementById("subjectsList");
+ list.innerHTML='<p class="status-text">جاري تحميل المواد...</p>';
 
-async function showSubjects() {
+ const {data,error}=await db.from("subjects")
+  .select("id,title,description,sort_order")
+  .order("sort_order",{ascending:true});
 
-    hideViews();
+ if(error){list.textContent="تعذر تحميل المواد: "+error.message;return}
+ list.innerHTML="";
 
-    document.getElementById("subjectsView").classList.remove("hidden");
+ if(!data||!data.length){
+  list.innerHTML='<p class="status-text">لا توجد مواد مضافة حاليًا.</p>';
+  return;
+ }
 
-    await loadSubjects();
-}
+ data.forEach(subject=>{
+  const item=document.createElement("div");
+  item.className="subject-item";
 
-async function loadSubjects() {
+  const title=document.createElement("h3");
+  title.textContent=subject.title;
 
-    const list = document.getElementById("subjectsList");
+  const description=document.createElement("p");
+  description.textContent=subject.description||"لا يوجد وصف لهذه المادة.";
 
-    list.innerHTML = '<p class="status-text">جاري تحميل المواد...</p>';
+  const open=document.createElement("button");
+  open.className="open-btn";
+  open.textContent="فتح المادة والدروس";
+  open.onclick=()=>showLessons(subject);
 
-    const {data,error} = await db
-        .from("subjects")
-        .select("id,title,description,sort_order")
-        .order("sort_order",{ascending:true});
-
-    if (error) {
-        list.textContent = "تعذر تحميل المواد: " + error.message;
-        return;
-    }
-
-    list.innerHTML = "";
-
-    if (!data || data.length === 0) {
-        list.innerHTML = '<p class="status-text">لا توجد مواد مضافة حاليًا.</p>';
-        return;
-    }
-
-    data.forEach(subject => {
-
-        const item = document.createElement("div");
-        item.className = "subject-item";
-
-        const title = document.createElement("h3");
-        title.textContent = subject.title;
-
-        const description = document.createElement("p");
-        description.textContent =
-            subject.description || "لا يوجد وصف لهذه المادة.";
-
-        const open = document.createElement("button");
-        open.className = "open-btn";
-        open.textContent = "فتح المادة والدروس";
-        open.onclick = () => showLessons(subject);
-
-        item.append(title,description,open);
-
-        list.appendChild(item);
-    });
+  item.append(title,description,open);
+  list.appendChild(item);
+ });
 }
 
 /* LESSONS */
-
-async function showLessons(subject) {
-
-    currentSubject = subject;
-    editingLessonId = null;
-
-    hideViews();
-
-    document.getElementById("lessonsView").classList.remove("hidden");
-
-    document.getElementById("selectedSubjectTitle").textContent =
-        "📚 دروس مادة: " + subject.title;
-
-    document.getElementById("lessonAdminPanel")
-        .classList.toggle("hidden",!isOwner);
-
-    cancelLessonEdit();
-
-    await loadLessons();
+async function showLessons(subject){
+ currentSubject=subject;
+ editingLessonId=null;
+ hideViews();
+ document.getElementById("lessonsView").classList.remove("hidden");
+ document.getElementById("selectedSubjectTitle").textContent="📚 دروس مادة: "+subject.title;
+ document.getElementById("lessonAdminPanel").classList.toggle("hidden",!isOwner);
+ cancelLessonEdit();
+ await loadLessons();
 }
 
-async function loadLessons() {
+async function loadLessons(){
+ const list=document.getElementById("lessonsList");
+ list.innerHTML='<p class="status-text">جاري تحميل الدروس...</p>';
 
-    const list = document.getElementById("lessonsList");
+ const {data,error}=await db.from("lessons")
+  .select("id,subject_id,title,content,pdf_url,video_url,sort_order")
+  .eq("subject_id",currentSubject.id)
+  .order("sort_order",{ascending:true});
 
-    list.innerHTML = '<p class="status-text">جاري تحميل الدروس...</p>';
+ if(error){list.textContent="تعذر تحميل الدروس: "+error.message;return}
+ list.innerHTML="";
 
-    const {data,error} = await db
-        .from("lessons")
-        .select("id,subject_id,title,content,pdf_url,video_url,sort_order")
-        .eq("subject_id",currentSubject.id)
-        .order("sort_order",{ascending:true});
+ if(!data||!data.length){
+  list.innerHTML='<p class="status-text">لا توجد دروس مضافة لهذه المادة حتى الآن.</p>';
+  return;
+ }
 
-    if (error) {
-        list.textContent = "تعذر تحميل الدروس: " + error.message;
-        return;
-    }
+ data.forEach((lesson,index)=>{
+  const item=document.createElement("div");
+  item.className="lesson-item";
 
-    list.innerHTML = "";
+  const title=document.createElement("h3");
+  title.textContent=(index+1)+". "+lesson.title;
 
-    if (!data || data.length === 0) {
-        list.innerHTML = '<p class="status-text">لا توجد دروس مضافة لهذه المادة حتى الآن.</p>';
-        return;
-    }
+  const preview=document.createElement("p");
+  preview.textContent=(lesson.content||"").slice(0,120)+
+   ((lesson.content||"").length>120?"...":"");
 
-    data.forEach((lesson,index) => {
+  const open=document.createElement("button");
+  open.className="open-btn";
+  open.textContent="فتح الدرس";
+  open.onclick=()=>openLesson(lesson);
 
-        const item = document.createElement("div");
-        item.className = "lesson-item";
+  item.append(title,preview,open);
 
-        const title = document.createElement("h3");
-        title.textContent = (index + 1) + ". " + lesson.title;
+  if(isOwner){
+   const actions=document.createElement("div");
+   actions.className="subject-actions";
 
-        const preview = document.createElement("p");
-        preview.textContent =
-            (lesson.content || "").slice(0,120) +
-            ((lesson.content || "").length > 120 ? "..." : "");
+   const edit=document.createElement("button");
+   edit.className="small-btn";
+   edit.textContent="تعديل";
+   edit.onclick=()=>editLesson(lesson);
 
-        const open = document.createElement("button");
-        open.className = "open-btn";
-        open.textContent = "فتح الدرس";
-        open.onclick = () => openLesson(lesson);
+   const remove=document.createElement("button");
+   remove.className="small-btn delete-btn";
+   remove.textContent="حذف";
+   remove.onclick=()=>deleteLesson(lesson);
 
-        item.append(title,preview,open);
-
-        if (isOwner) {
-
-            const actions = document.createElement("div");
-            actions.className = "subject-actions";
-
-            const edit = document.createElement("button");
-            edit.className = "small-btn";
-            edit.textContent = "تعديل";
-            edit.onclick = () => editLesson(lesson);
-
-            const remove = document.createElement("button");
-            remove.className = "small-btn delete-btn";
-            remove.textContent = "حذف";
-            remove.onclick = () => deleteLesson(lesson.id);
-
-            actions.append(edit,remove);
-            item.appendChild(actions);
-        }
-
-        list.appendChild(item);
-    });
+   actions.append(edit,remove);
+   item.appendChild(actions);
+  }
+  list.appendChild(item);
+ });
 }
 
-/* OPEN LESSON */
+/* OPEN LESSON + PRIVATE PDF SIGNED URL */
+async function openLesson(lesson){
+ hideViews();
+ document.getElementById("lessonDetailView").classList.remove("hidden");
+ document.getElementById("detailTitle").textContent=lesson.title;
+ document.getElementById("detailContent").textContent=
+  lesson.content||"لم تتم إضافة شرح لهذا الدرس بعد.";
 
-function openLesson(lesson) {
+ const links=document.getElementById("detailLinks");
+ links.innerHTML="";
 
-    hideViews();
+ if(lesson.video_url&&validURL(lesson.video_url)){
+  const video=document.createElement("a");
+  video.className="resource-link";
+  video.href=lesson.video_url;
+  video.target="_blank";
+  video.rel="noopener noreferrer";
+  video.textContent="🎬 مشاهدة فيديو الشرح";
+  links.appendChild(video);
+ }
 
-    document.getElementById("lessonDetailView").classList.remove("hidden");
+ if(lesson.pdf_url){
+  const status=document.createElement("p");
+  status.className="status-text";
+  status.textContent="جاري تجهيز ملف PDF...";
+  links.appendChild(status);
 
-    document.getElementById("detailTitle").textContent = lesson.title;
+  const {data,error}=await db.storage.from(PDF_BUCKET)
+   .createSignedUrl(lesson.pdf_url,3600);
 
-    document.getElementById("detailContent").textContent =
-        lesson.content || "لم تتم إضافة شرح لهذا الدرس بعد.";
+  if(error){
+   status.textContent="تعذر فتح ملف PDF: "+error.message;
+  }else{
+   status.remove();
+   const pdf=document.createElement("a");
+   pdf.className="resource-link";
+   pdf.href=data.signedUrl;
+   pdf.target="_blank";
+   pdf.rel="noopener noreferrer";
+   pdf.textContent="📄 فتح ملف PDF";
+   links.appendChild(pdf);
+  }
+ }
+}
 
-    const links = document.getElementById("detailLinks");
+/* PDF UPLOAD */
+async function uploadLessonPDF(file){
+ if(!file)return {path:null,error:null};
 
-    links.innerHTML = "";
+ const isPdf=file.type==="application/pdf"||
+  file.name.toLowerCase().endsWith(".pdf");
 
-    if (lesson.video_url && validURL(lesson.video_url)) {
+ if(!isPdf)return {path:null,error:"الملف المختار ليس PDF."};
+ if(file.size>MAX_PDF_SIZE)return {path:null,error:"حجم الملف أكبر من 20 ميجابايت."};
+ if(file.size===0)return {path:null,error:"الملف فارغ."};
 
-        const video = document.createElement("a");
+ const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const path="lessons/"+crypto.randomUUID()+"-"+safeName;
 
-        video.className = "resource-link";
-        video.href = lesson.video_url;
-        video.target = "_blank";
-        video.rel = "noopener noreferrer";
-        video.textContent = "🎬 مشاهدة فيديو الشرح";
+ document.getElementById("pdfUploadStatus").textContent="جاري رفع ملف PDF...";
 
-        links.appendChild(video);
-    }
+ const {data,error}=await db.storage.from(PDF_BUCKET).upload(path,file,{
+  contentType:"application/pdf",
+  upsert:false
+ });
 
-    if (lesson.pdf_url && validURL(lesson.pdf_url)) {
-
-        const pdf = document.createElement("a");
-
-        pdf.className = "resource-link";
-        pdf.href = lesson.pdf_url;
-        pdf.target = "_blank";
-        pdf.rel = "noopener noreferrer";
-        pdf.textContent = "📄 فتح ملف PDF";
-
-        links.appendChild(pdf);
-    }
+ if(error)return {path:null,error:error.message};
+ return {path:data.path,error:null};
 }
 
 /* SAVE LESSON */
+async function saveLesson(){
+ if(!isOwner||!currentSubject){
+  lessonMessage("هذه العملية متاحة للمالك فقط.");
+  return;
+ }
 
-async function saveLesson() {
+ const title=document.getElementById("lessonTitle").value.trim();
+ const content=document.getElementById("lessonContent").value.trim();
+ const video=document.getElementById("lessonVideo").value.trim();
+ const order=Number(document.getElementById("lessonOrder").value);
+ const file=document.getElementById("lessonPdfFile").files[0];
 
-    if (!isOwner || !currentSubject) {
-        lessonMessage("هذه العملية متاحة للمالك فقط.");
-        return;
-    }
+ if(!title||!content){lessonMessage("اكتب عنوان الدرس والشرح النصي أولًا.");return}
+ if(!Number.isInteger(order)||order<1){lessonMessage("أدخل ترتيبًا صحيحًا للدرس.");return}
+ if(video&&!validURL(video)){lessonMessage("تأكد من صحة رابط الفيديو.");return}
 
-    const title = document.getElementById("lessonTitle").value.trim();
-    const content = document.getElementById("lessonContent").value.trim();
-    const video = document.getElementById("lessonVideo").value.trim();
-    const pdf = document.getElementById("lessonPdf").value.trim();
-    const order = Number(document.getElementById("lessonOrder").value);
+ const saveButton=document.getElementById("saveLessonBtn");
+ saveButton.disabled=true;
+ lessonMessage("جاري حفظ الدرس...");
 
-    if (!title || !content) {
-        lessonMessage("اكتب عنوان الدرس والشرح النصي أولًا.");
-        return;
-    }
+ let uploadedPath=null;
+ let pdfPath=editingOldPdfPath;
 
-    if (!Number.isInteger(order) || order < 1) {
-        lessonMessage("أدخل ترتيبًا صحيحًا للدرس.");
-        return;
-    }
+ if(file){
+  const uploadResult=await uploadLessonPDF(file);
+  if(uploadResult.error){
+   lessonMessage("تعذر رفع PDF: "+uploadResult.error);
+   saveButton.disabled=false;
+   return;
+  }
+  uploadedPath=uploadResult.path;
+  pdfPath=uploadedPath;
+ }
 
-    if ((video && !validURL(video)) || (pdf && !validURL(pdf))) {
-        lessonMessage("تأكد من صحة روابط الفيديو وPDF.");
-        return;
-    }
+ const lessonData={
+  subject_id:currentSubject.id,
+  title,
+  content,
+  video_url:video||null,
+  pdf_url:pdfPath||null,
+  sort_order:order
+ };
 
-    lessonMessage("جاري حفظ الدرس...");
+ let result;
+ if(editingLessonId){
+  result=await db.from("lessons").update(lessonData).eq("id",editingLessonId);
+ }else{
+  result=await db.from("lessons").insert(lessonData);
+ }
 
-    const lessonData = {
-        subject_id:currentSubject.id,
-        title:title,
-        content:content,
-        video_url:video || null,
-        pdf_url:pdf || null,
-        sort_order:order
-    };
+ if(result.error){
+  if(uploadedPath){
+   await db.storage.from(PDF_BUCKET).remove([uploadedPath]);
+  }
+  lessonMessage("تعذر حفظ الدرس: "+result.error.message);
+  saveButton.disabled=false;
+  return;
+ }
 
-    let result;
+ if(uploadedPath&&editingOldPdfPath&&uploadedPath!==editingOldPdfPath){
+  const {error:removeError}=await db.storage.from(PDF_BUCKET).remove([editingOldPdfPath]);
+  if(removeError)console.warn("تعذر حذف ملف PDF القديم:",removeError.message);
+ }
 
-    if (editingLessonId) {
-
-        result = await db
-            .from("lessons")
-            .update(lessonData)
-            .eq("id",editingLessonId);
-
-    } else {
-
-        result = await db
-            .from("lessons")
-            .insert(lessonData);
-    }
-
-    if (result.error) {
-        lessonMessage("تعذر حفظ الدرس: " + result.error.message);
-        return;
-    }
-
-    lessonMessage(
-        editingLessonId
-            ? "تم تعديل الدرس بنجاح."
-            : "تمت إضافة الدرس بنجاح."
-    );
-
-    cancelLessonEdit();
-
-    await loadLessons();
+ lessonMessage(editingLessonId?"تم تعديل الدرس بنجاح.":"تمت إضافة الدرس ورفع ملف PDF بنجاح.");
+ saveButton.disabled=false;
+ cancelLessonEdit();
+ await loadLessons();
 }
 
 /* URL CHECK */
-
-function validURL(value) {
-
-    try {
-
-        const url = new URL(value);
-
-        return url.protocol === "https:" || url.protocol === "http:";
-
-    } catch {
-
-        return false;
-    }
+function validURL(value){
+ try{
+  const url=new URL(value);
+  return url.protocol==="https:"||url.protocol==="http:";
+ }catch{return false}
 }
 
 /* EDIT LESSON */
+function editLesson(lesson){
+ if(!isOwner)return;
 
-function editLesson(lesson) {
+ editingLessonId=lesson.id;
+ editingOldPdfPath=lesson.pdf_url||null;
 
-    if (!isOwner) return;
+ document.getElementById("lessonTitle").value=lesson.title||"";
+ document.getElementById("lessonContent").value=lesson.content||"";
+ document.getElementById("lessonVideo").value=lesson.video_url||"";
+ document.getElementById("lessonPdfFile").value="";
+ document.getElementById("lessonOrder").value=lesson.sort_order||1;
 
-    editingLessonId = lesson.id;
+ document.getElementById("pdfUploadStatus").textContent=
+  editingOldPdfPath?"يوجد ملف PDF حالي. اختر ملفًا جديدًا فقط إذا أردت استبداله.":"لم يتم إرفاق ملف PDF بهذا الدرس.";
 
-    document.getElementById("lessonTitle").value = lesson.title || "";
-    document.getElementById("lessonContent").value = lesson.content || "";
-    document.getElementById("lessonVideo").value = lesson.video_url || "";
-    document.getElementById("lessonPdf").value = lesson.pdf_url || "";
-    document.getElementById("lessonOrder").value = lesson.sort_order || 1;
+ document.getElementById("lessonFormTitle").textContent="✏️ تعديل الدرس";
+ document.getElementById("saveLessonBtn").textContent="حفظ التعديلات";
+ document.getElementById("cancelLessonBtn").classList.remove("hidden");
 
-    document.getElementById("lessonFormTitle").textContent =
-        "✏️ تعديل الدرس";
-
-    document.getElementById("saveLessonBtn").textContent =
-        "حفظ التعديلات";
-
-    document.getElementById("cancelLessonBtn")
-        .classList.remove("hidden");
-
-    document.getElementById("lessonAdminPanel").scrollIntoView({
-        behavior:"smooth",
-        block:"start"
-    });
+ document.getElementById("lessonAdminPanel").scrollIntoView({
+  behavior:"smooth",block:"start"
+ });
 }
 
 /* CANCEL EDIT */
+function cancelLessonEdit(){
+ editingLessonId=null;
+ editingOldPdfPath=null;
 
-function cancelLessonEdit() {
+ document.getElementById("lessonTitle").value="";
+ document.getElementById("lessonContent").value="";
+ document.getElementById("lessonVideo").value="";
+ document.getElementById("lessonPdfFile").value="";
+ document.getElementById("lessonOrder").value=1;
 
-    editingLessonId = null;
+ document.getElementById("pdfUploadStatus").textContent=
+  "يمكنك اختيار ملف PDF وسيتم رفعه تلقائيًا عند حفظ الدرس.";
 
-    document.getElementById("lessonTitle").value = "";
-    document.getElementById("lessonContent").value = "";
-    document.getElementById("lessonVideo").value = "";
-    document.getElementById("lessonPdf").value = "";
-    document.getElementById("lessonOrder").value = 1;
-
-    document.getElementById("lessonFormTitle").textContent =
-        "➕ إضافة درس جديد";
-
-    document.getElementById("saveLessonBtn").textContent =
-        "إضافة الدرس";
-
-    document.getElementById("cancelLessonBtn")
-        .classList.add("hidden");
+ document.getElementById("lessonFormTitle").textContent="➕ إضافة درس جديد";
+ document.getElementById("saveLessonBtn").textContent="إضافة الدرس";
+ document.getElementById("saveLessonBtn").disabled=false;
+ document.getElementById("cancelLessonBtn").classList.add("hidden");
 }
 
 /* DELETE LESSON */
+async function deleteLesson(lesson){
+ if(!isOwner)return;
+ if(!confirm("هل أنت متأكد من حذف هذا الدرس؟"))return;
 
-async function deleteLesson(id) {
+ lessonMessage("جاري حذف الدرس...");
 
-    if (!isOwner) return;
+ const {error}=await db.from("lessons").delete().eq("id",lesson.id);
+ if(error){
+  lessonMessage("تعذر حذف الدرس: "+error.message);
+  return;
+ }
 
-    if (!confirm("هل أنت متأكد من حذف هذا الدرس؟")) return;
+ if(lesson.pdf_url){
+  const {error:storageError}=await db.storage.from(PDF_BUCKET).remove([lesson.pdf_url]);
+  if(storageError)console.warn("تعذر حذف ملف PDF:",storageError.message);
+ }
 
-    lessonMessage("جاري حذف الدرس...");
+ lessonMessage("تم حذف الدرس بنجاح.");
+ await loadLessons();
+}
 
-    const {error} = await db
-        .from("lessons")
-        .delete()
-        .eq("id",id);
+/* PDF LIBRARY */
+async function showPDFLibrary(){
+ hideViews();
+ document.getElementById("pdfLibraryView").classList.remove("hidden");
+ const list=document.getElementById("pdfLibraryList");
+ list.innerHTML='<p class="status-text">جاري تحميل ملفات PDF...</p>';
 
-    if (error) {
-        lessonMessage("تعذر حذف الدرس: " + error.message);
-        return;
-    }
+ const {data,error}=await db.from("lessons")
+  .select("id,title,pdf_url,subject_id")
+  .not("pdf_url","is",null)
+  .order("sort_order",{ascending:true});
 
-    lessonMessage("تم حذف الدرس بنجاح.");
+ if(error){
+  list.textContent="تعذر تحميل مكتبة PDF: "+error.message;
+  return;
+ }
 
-    await loadLessons();
+ list.innerHTML="";
+ if(!data||!data.length){
+  list.innerHTML='<p class="status-text">لا توجد ملفات PDF مضافة حتى الآن.</p>';
+  return;
+ }
+
+ for(const lesson of data){
+  const item=document.createElement("div");
+  item.className="lesson-item";
+
+  const title=document.createElement("h3");
+  title.textContent="📄 "+lesson.title;
+
+  const open=document.createElement("button");
+  open.className="open-btn";
+  open.textContent="فتح ملف PDF";
+  open.onclick=async()=>{
+   open.disabled=true;
+   open.textContent="جاري تجهيز الملف...";
+   const {data:signed,error:signedError}=await db.storage
+    .from(PDF_BUCKET).createSignedUrl(lesson.pdf_url,3600);
+
+   if(signedError){
+    alert("تعذر فتح الملف: "+signedError.message);
+   }else{
+    window.open(signed.signedUrl,"_blank","noopener");
+   }
+   open.disabled=false;
+   open.textContent="فتح ملف PDF";
+  };
+
+  item.append(title,open);
+  list.appendChild(item);
+ }
 }
 
 /* LOGOUT */
-
-async function logout() {
-
-    await db.auth.signOut();
-
-    currentUser = null;
-    isOwner = false;
-    currentSubject = null;
-
-    dashboard.classList.add("hidden");
-    authArea.classList.remove("hidden");
-
-    document.getElementById("logoutBtn").style.display = "none";
-
-    showLogin();
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ isOwner=false;
+ currentSubject=null;
+ dashboard.classList.add("hidden");
+ authArea.classList.remove("hidden");
+ document.getElementById("logoutBtn").style.display="none";
+ showLogin();
 }
 
 /* RESTORE SESSION */
-
-async function restoreSession() {
-
-    const {data,error} = await db.auth.getSession();
-
-    if (error) {
-        message("تعذر استعادة الجلسة: " + error.message);
-        return;
-    }
-
-    if (data.session) {
-        await openDashboard(data.session.user);
-    }
+async function restoreSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error){message("تعذر استعادة الجلسة: "+error.message);return}
+ if(data.session)await openDashboard(data.session.user);
 }
 
 restoreSession();
-
 </script>
-
 </body>
 </html>
+```
