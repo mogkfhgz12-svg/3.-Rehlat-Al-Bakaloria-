@@ -1,1 +1,663 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>༺ رحلة البكالوريا ༻</title>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg:#050908;
+    --panel:#0c1511;
+    --panel2:#101e17;
+    --green:#00e58a;
+    --green2:#00a968;
+    --gold:#d7b56d;
+    --text:#f1fff7;
+    --muted:#91a69a;
+    --border:rgba(0,229,138,.2);
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+body {
+    font-family:'Cairo',sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    min-height:100vh;
+    overflow-x:hidden;
+}
+
+body:before {
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+    radial-gradient(circle at 15% 15%,rgba(0,229,138,.09),transparent 35%),
+    radial-gradient(circle at 85% 85%,rgba(0,169,104,.08),transparent 35%);
+    pointer-events:none;
+    z-index:-1;
+}
+
+button,input {
+    font-family:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+.hidden {
+    display:none!important;
+}
+
+/* HEADER */
+
+header {
+    padding:18px 6%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+    background:rgba(5,9,8,.92);
+    position:sticky;
+    top:0;
+    z-index:10;
+    backdrop-filter:blur(15px);
+}
+
+.logo {
+    font-size:22px;
+    font-weight:900;
+    color:var(--green);
+    text-shadow:0 0 15px rgba(0,229,138,.5);
+}
+
+.logo span {
+    color:var(--gold);
+}
+
+.header-btn {
+    border:1px solid var(--border);
+    background:var(--panel);
+    color:var(--green);
+    padding:9px 18px;
+    border-radius:10px;
+}
+
+/* AUTH */
+
+.auth-container {
+    width:min(440px,92%);
+    margin:65px auto;
+    padding:30px;
+    background:linear-gradient(145deg,#101d16,#080e0b);
+    border:1px solid var(--border);
+    border-radius:22px;
+    box-shadow:0 0 40px rgba(0,229,138,.07);
+}
+
+.auth-logo {
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.auth-logo h1 {
+    color:var(--green);
+    font-size:29px;
+    font-weight:900;
+}
+
+.auth-logo p {
+    color:var(--muted);
+    font-size:13px;
+}
+
+.auth-container h2 {
+    text-align:center;
+    margin-bottom:20px;
+    font-size:21px;
+}
+
+.field {
+    margin-bottom:15px;
+}
+
+.field label {
+    display:block;
+    margin-bottom:7px;
+    color:#b8cfc1;
+    font-size:13px;
+}
+
+.field input {
+    width:100%;
+    padding:13px;
+    background:#050b08;
+    border:1px solid #263a2e;
+    border-radius:10px;
+    color:white;
+    outline:none;
+}
+
+.field input:focus {
+    border-color:var(--green);
+    box-shadow:0 0 10px rgba(0,229,138,.12);
+}
+
+.main-btn {
+    width:100%;
+    padding:13px;
+    border:0;
+    border-radius:10px;
+    background:linear-gradient(90deg,var(--green2),var(--green));
+    color:#00170d;
+    font-size:16px;
+    font-weight:900;
+    margin-top:8px;
+    transition:.3s;
+}
+
+.main-btn:hover {
+    box-shadow:0 0 22px rgba(0,229,138,.35);
+    transform:translateY(-2px);
+}
+
+.switch {
+    text-align:center;
+    color:var(--muted);
+    margin-top:20px;
+    font-size:13px;
+}
+
+.switch span {
+    color:var(--green);
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.message {
+    margin-top:15px;
+    text-align:center;
+    font-size:13px;
+    color:var(--gold);
+    line-height:1.8;
+}
+
+/* DASHBOARD */
+
+#dashboard {
+    padding:30px 6%;
+}
+
+.welcome {
+    background:linear-gradient(110deg,#10271b,#09110d);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:30px;
+    margin-bottom:25px;
+}
+
+.welcome h1 {
+    font-size:27px;
+    margin-bottom:8px;
+}
+
+.welcome h1 span {
+    color:var(--green);
+}
+
+.welcome p {
+    color:var(--muted);
+}
+
+.badge {
+    display:inline-block;
+    margin-top:15px;
+    padding:6px 14px;
+    background:rgba(0,229,138,.1);
+    color:var(--green);
+    border:1px solid var(--border);
+    border-radius:20px;
+    font-size:12px;
+}
+
+.section-title {
+    color:var(--green);
+    margin:30px 0 17px;
+    font-size:21px;
+}
+
+.grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+    gap:17px;
+}
+
+.card {
+    padding:24px;
+    border-radius:17px;
+    background:linear-gradient(145deg,#102019,#0a110d);
+    border:1px solid var(--border);
+    transition:.3s;
+    min-height:145px;
+}
+
+.card:hover {
+    transform:translateY(-5px);
+    border-color:var(--green);
+    box-shadow:0 0 20px rgba(0,229,138,.12);
+}
+
+.card .icon {
+    font-size:30px;
+    margin-bottom:12px;
+}
+
+.card h3 {
+    color:var(--green);
+    margin-bottom:7px;
+    font-size:17px;
+}
+
+.card p {
+    color:var(--muted);
+    font-size:12px;
+    line-height:1.8;
+}
+
+.owner-panel {
+    padding:22px;
+    margin-top:25px;
+    border:1px solid rgba(215,181,109,.35);
+    background:rgba(215,181,109,.04);
+    border-radius:16px;
+}
+
+.owner-panel h3 {
+    color:var(--gold);
+    margin-bottom:10px;
+}
+
+footer {
+    text-align:center;
+    padding:30px;
+    color:#63776a;
+    font-size:12px;
+    border-top:1px solid var(--border);
+    margin-top:45px;
+}
+
+@media(max-width:600px) {
+    header {padding:14px 4%;}
+    .logo {font-size:18px;}
+    .auth-container {padding:22px;margin:35px auto;}
+    #dashboard {padding:20px 4%;}
+    .welcome {padding:22px;}
+    .welcome h1 {font-size:22px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">༺ <span>رحلة البكالوريا</span> ༻</div>
+    <button class="header-btn" id="logoutBtn" onclick="logout()" style="display:none">
+        تسجيل الخروج
+    </button>
+</header>
+
+<!-- LOGIN -->
+
+<section id="authArea">
+
+<div class="auth-container">
+
+    <div class="auth-logo">
+        <h1>رحلة البكالوريا</h1>
+        <p>رحلتك نحو التفوق تبدأ من هنا</p>
+    </div>
+
+    <div id="loginForm">
+
+        <h2>تسجيل الدخول</h2>
+
+        <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="loginEmail" placeholder="أدخل بريدك الإلكتروني">
+        </div>
+
+        <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPassword" placeholder="كلمة المرور">
+        </div>
+
+        <button class="main-btn" onclick="login()">دخول المنصة</button>
+
+        <div class="switch">
+            ليس لديك حساب؟
+            <span onclick="showRegister()">إنشاء حساب جديد</span>
+        </div>
+
+    </div>
+
+    <div id="registerForm" class="hidden">
+
+        <h2>إنشاء حساب طالب</h2>
+
+        <div class="field">
+            <label>الاسم بالكامل</label>
+            <input type="text" id="regName" placeholder="اسم الطالب">
+        </div>
+
+        <div class="field">
+            <label>البريد الإلكتروني</label>
+            <input type="email" id="regEmail" placeholder="البريد الإلكتروني">
+        </div>
+
+        <div class="field">
+            <label>كلمة المرور</label>
+            <input type="password" id="regPassword" placeholder="6 أحرف على الأقل">
+        </div>
+
+        <button class="main-btn" onclick="register()">إنشاء الحساب</button>
+
+        <div class="switch">
+            لديك حساب بالفعل؟
+            <span onclick="showLogin()">تسجيل الدخول</span>
+        </div>
+
+    </div>
+
+    <div class="message" id="authMessage"></div>
+
+</div>
+</section>
+
+<!-- DASHBOARD -->
+
+<section id="dashboard" class="hidden">
+
+    <div class="welcome">
+        <h1>أهلًا بك في <span>رحلة البكالوريا</span></h1>
+        <p id="studentName">مرحبًا بك في منصتك التعليمية.</p>
+        <div class="badge" id="accountBadge">طالب تانية بكالوريا</div>
+    </div>
+
+    <h2 class="section-title">🚀 الأقسام الرئيسية</h2>
+
+    <div class="grid">
+
+        <div class="card">
+            <div class="icon">📚</div>
+            <h3>المواد الدراسية</h3>
+            <p>اكتشف المواد والوحدات والدروس التعليمية.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📝</div>
+            <h3>الشرح النصي</h3>
+            <p>شرح الدروس بطريقة منظمة وسهلة.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📄</div>
+            <h3>مكتبة PDF</h3>
+            <p>مذكرات وملخصات وملفات للمراجعة.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🎬</div>
+            <h3>فيديوهات الشرح</h3>
+            <p>شاهد دروسك التعليمية من داخل المنصة.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">📋</div>
+            <h3>الامتحانات</h3>
+            <p>اختبر مستواك وتابع تقدمك الدراسي.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">🏆</div>
+            <h3>درجاتي وتقديري</h3>
+            <p>تابع نتائجك وسجل درجاتك.</p>
+        </div>
+
+        <div class="card">
+            <div class="icon">👤</div>
+            <h3>ملفي الشخصي</h3>
+            <p>بيانات حسابك ومعلوماتك الشخصية.</p>
+        </div>
+
+    </div>
+
+    <div class="owner-panel hidden" id="ownerPanel">
+        <h3>👑 لوحة تحكم المالك</h3>
+        <p>مرحبًا بك في لوحة إدارة رحلة البكالوريا.</p>
+        <p style="color:#a9b9ae;font-size:13px;margin-top:8px">
+            سيتم تفعيل إدارة المواد والدروس والامتحانات والطلاب في المراحل التالية.
+        </p>
+    </div>
+
+</section>
+
+<footer>
+    © 2026 رحلة البكالوريا | جميع الحقوق محفوظة
+</footer>
+
+<script>
+const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+
+const db = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const authArea = document.getElementById("authArea");
+const dashboard = document.getElementById("dashboard");
+const authMessage = document.getElementById("authMessage");
+
+function message(text) {
+    authMessage.textContent = text;
+}
+
+function showLogin() {
+    document.getElementById("loginForm").classList.remove("hidden");
+    document.getElementById("registerForm").classList.add("hidden");
+    message("");
+}
+
+function showRegister() {
+    document.getElementById("loginForm").classList.add("hidden");
+    document.getElementById("registerForm").classList.remove("hidden");
+    message("");
+}
+
+async function register() {
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    if (!name || !email || !password) {
+        message("من فضلك أكمل جميع البيانات.");
+        return;
+    }
+
+    if (password.length < 6) {
+        message("كلمة المرور يجب أن تكون 6 أحرف على الأقل.");
+        return;
+    }
+
+    message("جاري إنشاء الحساب...");
+
+    const { data, error } = await db.auth.signUp({
+        email,
+        password,
+        options: {
+            data: {
+                full_name: name
+            }
+        }
+    });
+
+    if (error) {
+        message(error.message);
+        return;
+    }
+
+    if (data.session) {
+        await createProfile(data.user, name);
+        await openDashboard(data.user);
+    } else {
+        message("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجل الدخول.");
+        showLogin();
+    }
+}
+
+async function createProfile(user, name) {
+
+    const { data: profile } = await db
+        .from("profiles")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (profile) return;
+
+    const { error } = await db
+        .from("profiles")
+        .insert({
+            id: user.id,
+            full_name: name,
+            grade: "تانية بكالوريا"
+        });
+
+    if (error) {
+        console.error("Profile error:", error.message);
+    }
+}
+
+async function login() {
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    if (!email || !password) {
+        message("أدخل البريد الإلكتروني وكلمة المرور.");
+        return;
+    }
+
+    message("جاري تسجيل الدخول...");
+
+    const { data, error } = await db.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        message("تعذر تسجيل الدخول: " + error.message);
+        return;
+    }
+
+    await openDashboard(data.user);
+}
+
+async function openDashboard(user) {
+
+    message("جاري تحميل بيانات الحساب...");
+
+    const { data: owner, error: ownerError } = await db
+        .from("owner_access")
+        .select("id")
+        .eq("id", user.id)
+        .maybeSingle();
+
+    if (ownerError) {
+        console.error("Owner check:", ownerError.message);
+    }
+
+    const isOwner = !!owner;
+
+    let name = user.user_metadata?.full_name || "طالب";
+
+    if (!isOwner) {
+
+        const { data: profile, error } = await db
+            .from("profiles")
+            .select("full_name")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            message("تعذر تحميل بيانات الطالب: " + error.message);
+            return;
+        }
+
+        if (!profile) {
+            await createProfile(user, name);
+
+            const { data: newProfile } = await db
+                .from("profiles")
+                .select("full_name")
+                .eq("id", user.id)
+                .maybeSingle();
+
+            if (newProfile) name = newProfile.full_name;
+        } else {
+            name = profile.full_name;
+        }
+    }
+
+    authArea.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+
+    document.getElementById("logoutBtn").style.display = "block";
+    document.getElementById("studentName").textContent =
+        "مرحبًا " + name + "، نتمنى لك رحلة دراسية مليئة بالتفوق.";
+
+    document.getElementById("accountBadge").textContent =
+        isOwner ? "👑 المالك الرئيسي" : "🎓 طالب تانية بكالوريا";
+
+    document.getElementById("ownerPanel").classList.toggle("hidden", !isOwner);
+}
+
+async function logout() {
+
+    await db.auth.signOut();
+
+    dashboard.classList.add("hidden");
+    authArea.classList.remove("hidden");
+
+    document.getElementById("logoutBtn").style.display = "none";
+
+    showLogin();
+}
+
+async function restoreSession() {
+
+    const { data } = await db.auth.getSession();
+
+    if (data.session) {
+        await openDashboard(data.session.user);
+    }
+}
+
+restoreSession();
+
+</script>
+
+</body>
+</html>
