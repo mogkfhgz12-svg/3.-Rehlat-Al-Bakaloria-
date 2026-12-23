@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -6,7 +7,6 @@
 <title>༺ رحلة البكالوريا ༻</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
 <style>
@@ -47,7 +47,7 @@ body:before {
     z-index:-1;
 }
 
-button,input {
+button,input,textarea {
     font-family:inherit;
 }
 
@@ -58,8 +58,6 @@ button {
 .hidden {
     display:none!important;
 }
-
-/* HEADER */
 
 header {
     padding:18px 6%;
@@ -92,8 +90,6 @@ header {
     padding:9px 18px;
     border-radius:10px;
 }
-
-/* AUTH */
 
 .auth-container {
     width:min(440px,92%);
@@ -138,7 +134,8 @@ header {
     font-size:13px;
 }
 
-.field input {
+.field input,
+.field textarea {
     width:100%;
     padding:13px;
     background:#050b08;
@@ -148,7 +145,13 @@ header {
     outline:none;
 }
 
-.field input:focus {
+.field textarea {
+    min-height:100px;
+    resize:vertical;
+}
+
+.field input:focus,
+.field textarea:focus {
     border-color:var(--green);
     box-shadow:0 0 10px rgba(0,229,138,.12);
 }
@@ -190,9 +193,8 @@ header {
     font-size:13px;
     color:var(--gold);
     line-height:1.8;
+    overflow-wrap:anywhere;
 }
-
-/* DASHBOARD */
 
 #dashboard {
     padding:30px 6%;
@@ -287,6 +289,68 @@ header {
     margin-bottom:10px;
 }
 
+.subject-area {
+    margin-top:25px;
+    padding:22px;
+    border:1px solid var(--border);
+    background:rgba(12,21,17,.9);
+    border-radius:17px;
+}
+
+.subject-item {
+    background:linear-gradient(145deg,#102019,#0a110d);
+    border:1px solid var(--border);
+    border-radius:13px;
+    padding:18px;
+    margin-top:13px;
+}
+
+.subject-item h4 {
+    color:var(--green);
+    font-size:17px;
+    margin-bottom:7px;
+}
+
+.subject-item p {
+    color:var(--muted);
+    font-size:13px;
+    line-height:1.8;
+    overflow-wrap:anywhere;
+}
+
+.subject-actions {
+    display:flex;
+    gap:8px;
+    margin-top:13px;
+    flex-wrap:wrap;
+}
+
+.small-btn {
+    padding:8px 14px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    background:#0b1b12;
+    color:var(--green);
+    font-weight:bold;
+}
+
+.delete-btn {
+    color:#ff8585;
+    border-color:rgba(255,100,100,.3);
+}
+
+.cancel-btn {
+    color:var(--gold);
+    border-color:rgba(215,181,109,.3);
+}
+
+.status-text {
+    color:var(--muted);
+    font-size:13px;
+    margin-top:12px;
+    line-height:1.8;
+}
+
 footer {
     text-align:center;
     padding:30px;
@@ -316,74 +380,64 @@ footer {
     </button>
 </header>
 
-<!-- LOGIN -->
-
 <section id="authArea">
+    <div class="auth-container">
 
-<div class="auth-container">
+        <div class="auth-logo">
+            <h1>رحلة البكالوريا</h1>
+            <p>رحلتك نحو التفوق تبدأ من هنا</p>
+        </div>
 
-    <div class="auth-logo">
-        <h1>رحلة البكالوريا</h1>
-        <p>رحلتك نحو التفوق تبدأ من هنا</p>
+        <div id="loginForm">
+            <h2>تسجيل الدخول</h2>
+
+            <div class="field">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="loginEmail" placeholder="أدخل بريدك الإلكتروني">
+            </div>
+
+            <div class="field">
+                <label>كلمة المرور</label>
+                <input type="password" id="loginPassword" placeholder="كلمة المرور">
+            </div>
+
+            <button class="main-btn" onclick="login()">دخول المنصة</button>
+
+            <div class="switch">
+                ليس لديك حساب؟
+                <span onclick="showRegister()">إنشاء حساب جديد</span>
+            </div>
+        </div>
+
+        <div id="registerForm" class="hidden">
+            <h2>إنشاء حساب طالب</h2>
+
+            <div class="field">
+                <label>الاسم بالكامل</label>
+                <input type="text" id="regName" placeholder="اسم الطالب">
+            </div>
+
+            <div class="field">
+                <label>البريد الإلكتروني</label>
+                <input type="email" id="regEmail" placeholder="البريد الإلكتروني">
+            </div>
+
+            <div class="field">
+                <label>كلمة المرور</label>
+                <input type="password" id="regPassword" placeholder="6 أحرف على الأقل">
+            </div>
+
+            <button class="main-btn" onclick="register()">إنشاء الحساب</button>
+
+            <div class="switch">
+                لديك حساب بالفعل؟
+                <span onclick="showLogin()">تسجيل الدخول</span>
+            </div>
+        </div>
+
+        <div class="message" id="authMessage"></div>
     </div>
-
-    <div id="loginForm">
-
-        <h2>تسجيل الدخول</h2>
-
-        <div class="field">
-            <label>البريد الإلكتروني</label>
-            <input type="email" id="loginEmail" placeholder="أدخل بريدك الإلكتروني">
-        </div>
-
-        <div class="field">
-            <label>كلمة المرور</label>
-            <input type="password" id="loginPassword" placeholder="كلمة المرور">
-        </div>
-
-        <button class="main-btn" onclick="login()">دخول المنصة</button>
-
-        <div class="switch">
-            ليس لديك حساب؟
-            <span onclick="showRegister()">إنشاء حساب جديد</span>
-        </div>
-
-    </div>
-
-    <div id="registerForm" class="hidden">
-
-        <h2>إنشاء حساب طالب</h2>
-
-        <div class="field">
-            <label>الاسم بالكامل</label>
-            <input type="text" id="regName" placeholder="اسم الطالب">
-        </div>
-
-        <div class="field">
-            <label>البريد الإلكتروني</label>
-            <input type="email" id="regEmail" placeholder="البريد الإلكتروني">
-        </div>
-
-        <div class="field">
-            <label>كلمة المرور</label>
-            <input type="password" id="regPassword" placeholder="6 أحرف على الأقل">
-        </div>
-
-        <button class="main-btn" onclick="register()">إنشاء الحساب</button>
-
-        <div class="switch">
-            لديك حساب بالفعل؟
-            <span onclick="showLogin()">تسجيل الدخول</span>
-        </div>
-
-    </div>
-
-    <div class="message" id="authMessage"></div>
-
-</div>
 </section>
-
-<!-- DASHBOARD -->
 
 <section id="dashboard" class="hidden">
 
@@ -441,12 +495,47 @@ footer {
 
     </div>
 
+    <!-- لوحة المالك -->
     <div class="owner-panel hidden" id="ownerPanel">
         <h3>👑 لوحة تحكم المالك</h3>
         <p>مرحبًا بك في لوحة إدارة رحلة البكالوريا.</p>
-        <p style="color:#a9b9ae;font-size:13px;margin-top:8px">
-            سيتم تفعيل إدارة المواد والدروس والامتحانات والطلاب في المراحل التالية.
-        </p>
+
+        <div class="subject-area">
+            <h3>📚 إدارة المواد الدراسية</h3>
+
+            <div class="field">
+                <label>اسم المادة</label>
+                <input type="text" id="subjectTitle" placeholder="مثال: التاريخ">
+            </div>
+
+            <div class="field">
+                <label>وصف المادة</label>
+                <textarea id="subjectDescription" placeholder="اكتب وصفًا مختصرًا للمادة"></textarea>
+            </div>
+
+            <div class="field">
+                <label>ترتيب ظهور المادة</label>
+                <input type="number" id="subjectOrder" value="1" min="1">
+            </div>
+
+            <button class="main-btn" id="saveSubjectBtn" onclick="saveSubject()">
+                إضافة المادة
+            </button>
+
+            <button class="small-btn cancel-btn hidden" id="cancelEditBtn" onclick="cancelEdit()">
+                إلغاء التعديل
+            </button>
+
+            <div class="status-text" id="subjectMessage"></div>
+        </div>
+    </div>
+
+    <!-- قائمة المواد التي تظهر للطلاب والمالك -->
+    <div class="subject-area">
+        <h2 class="section-title">📚 المواد الدراسية</h2>
+        <div id="subjectsList">
+            <p class="status-text">جاري تحميل المواد...</p>
+        </div>
     </div>
 
 </section>
@@ -469,8 +558,16 @@ const authArea = document.getElementById("authArea");
 const dashboard = document.getElementById("dashboard");
 const authMessage = document.getElementById("authMessage");
 
+let currentUser = null;
+let isOwner = false;
+let editingSubjectId = null;
+
 function message(text) {
     authMessage.textContent = text;
+}
+
+function subjectMessage(text) {
+    document.getElementById("subjectMessage").textContent = text;
 }
 
 function showLogin() {
@@ -486,7 +583,6 @@ function showRegister() {
 }
 
 async function register() {
-
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim();
     const password = document.getElementById("regPassword").value;
@@ -514,28 +610,38 @@ async function register() {
     });
 
     if (error) {
-        message(error.message);
+        message("تعذر إنشاء الحساب: " + error.message);
         return;
     }
 
-    if (data.session) {
-        await createProfile(data.user, name);
+    if (data.session && data.user) {
+        const profileResult = await createProfile(data.user, name);
+
+        if (!profileResult) {
+            message("تم إنشاء الحساب، لكن تعذر إنشاء بيانات الطالب. تواصل مع إدارة المنصة.");
+            return;
+        }
+
         await openDashboard(data.user);
     } else {
-        message("تم إنشاء الحساب. راجع بريدك الإلكتروني لتأكيد الحساب، ثم سجل الدخول.");
+        message("تم إنشاء الحساب. راجع بريدك الإلكتروني إذا طُلب منك تأكيده، ثم سجل الدخول.");
         showLogin();
     }
 }
 
 async function createProfile(user, name) {
-
-    const { data: profile } = await db
+    const { data: profile, error: readError } = await db
         .from("profiles")
         .select("id")
         .eq("id", user.id)
         .maybeSingle();
 
-    if (profile) return;
+    if (readError) {
+        console.error("Profile read error:", readError.message);
+        return false;
+    }
+
+    if (profile) return true;
 
     const { error } = await db
         .from("profiles")
@@ -547,11 +653,13 @@ async function createProfile(user, name) {
 
     if (error) {
         console.error("Profile error:", error.message);
+        return false;
     }
+
+    return true;
 }
 
 async function login() {
-
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
 
@@ -576,8 +684,9 @@ async function login() {
 }
 
 async function openDashboard(user) {
-
     message("جاري تحميل بيانات الحساب...");
+
+    currentUser = user;
 
     const { data: owner, error: ownerError } = await db
         .from("owner_access")
@@ -586,15 +695,15 @@ async function openDashboard(user) {
         .maybeSingle();
 
     if (ownerError) {
-        console.error("Owner check:", ownerError.message);
+        message("تعذر التحقق من صلاحيات الحساب: " + ownerError.message);
+        return;
     }
 
-    const isOwner = !!owner;
+    isOwner = !!owner;
 
     let name = user.user_metadata?.full_name || "طالب";
 
     if (!isOwner) {
-
         const { data: profile, error } = await db
             .from("profiles")
             .select("full_name")
@@ -607,17 +716,14 @@ async function openDashboard(user) {
         }
 
         if (!profile) {
-            await createProfile(user, name);
+            const created = await createProfile(user, name);
 
-            const { data: newProfile } = await db
-                .from("profiles")
-                .select("full_name")
-                .eq("id", user.id)
-                .maybeSingle();
-
-            if (newProfile) name = newProfile.full_name;
+            if (!created) {
+                message("تعذر إنشاء ملف الطالب. راجع إعدادات قاعدة البيانات.");
+                return;
+            }
         } else {
-            name = profile.full_name;
+            name = profile.full_name || name;
         }
     }
 
@@ -625,6 +731,7 @@ async function openDashboard(user) {
     dashboard.classList.remove("hidden");
 
     document.getElementById("logoutBtn").style.display = "block";
+
     document.getElementById("studentName").textContent =
         "مرحبًا " + name + "، نتمنى لك رحلة دراسية مليئة بالتفوق.";
 
@@ -632,11 +739,188 @@ async function openDashboard(user) {
         isOwner ? "👑 المالك الرئيسي" : "🎓 طالب تانية بكالوريا";
 
     document.getElementById("ownerPanel").classList.toggle("hidden", !isOwner);
+
+    await loadSubjects();
+}
+
+async function loadSubjects() {
+    const list = document.getElementById("subjectsList");
+    list.innerHTML = '<p class="status-text">جاري تحميل المواد...</p>';
+
+    const { data, error } = await db
+        .from("subjects")
+        .select("id,title,description,sort_order")
+        .order("sort_order", { ascending: true });
+
+    if (error) {
+        list.innerHTML = '<p class="status-text">تعذر تحميل المواد: ' +
+            escapeHTML(error.message) + '</p>';
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        list.innerHTML = '<p class="status-text">لا توجد مواد مضافة حاليًا.</p>';
+        return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(subject => {
+        const item = document.createElement("div");
+        item.className = "subject-item";
+
+        const title = document.createElement("h4");
+        title.textContent = subject.title;
+
+        const description = document.createElement("p");
+        description.textContent = subject.description || "لا يوجد وصف لهذه المادة.";
+
+        item.appendChild(title);
+        item.appendChild(description);
+
+        if (isOwner) {
+            const actions = document.createElement("div");
+            actions.className = "subject-actions";
+
+            const editButton = document.createElement("button");
+            editButton.className = "small-btn";
+            editButton.textContent = "تعديل";
+            editButton.onclick = () => editSubject(subject);
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "small-btn delete-btn";
+            deleteButton.textContent = "حذف";
+            deleteButton.onclick = () => deleteSubject(subject.id);
+
+            actions.appendChild(editButton);
+            actions.appendChild(deleteButton);
+            item.appendChild(actions);
+        }
+
+        list.appendChild(item);
+    });
+}
+
+async function saveSubject() {
+    if (!isOwner) {
+        subjectMessage("هذه العملية متاحة للمالك فقط.");
+        return;
+    }
+
+    const title = document.getElementById("subjectTitle").value.trim();
+    const description = document.getElementById("subjectDescription").value.trim();
+    const sortOrder = Number(document.getElementById("subjectOrder").value);
+
+    if (!title) {
+        subjectMessage("اكتب اسم المادة أولًا.");
+        return;
+    }
+
+    if (!Number.isInteger(sortOrder) || sortOrder < 1) {
+        subjectMessage("أدخل ترتيبًا صحيحًا للمادة.");
+        return;
+    }
+
+    subjectMessage("جاري حفظ المادة...");
+
+    const subjectData = {
+        title,
+        description,
+        sort_order: sortOrder
+    };
+
+    let result;
+
+    if (editingSubjectId) {
+        result = await db
+            .from("subjects")
+            .update(subjectData)
+            .eq("id", editingSubjectId);
+    } else {
+        result = await db
+            .from("subjects")
+            .insert(subjectData);
+    }
+
+    if (result.error) {
+        subjectMessage("حدث خطأ: " + result.error.message);
+        return;
+    }
+
+    subjectMessage(editingSubjectId ? "تم تعديل المادة بنجاح." : "تمت إضافة المادة بنجاح.");
+
+    cancelEdit();
+    await loadSubjects();
+}
+
+function editSubject(subject) {
+    if (!isOwner) return;
+
+    editingSubjectId = subject.id;
+
+    document.getElementById("subjectTitle").value = subject.title || "";
+    document.getElementById("subjectDescription").value = subject.description || "";
+    document.getElementById("subjectOrder").value = subject.sort_order || 1;
+
+    document.getElementById("saveSubjectBtn").textContent = "حفظ التعديلات";
+    document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+    subjectMessage("أنت الآن تعدل مادة: " + subject.title);
+
+    document.getElementById("subjectTitle").scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+}
+
+function cancelEdit() {
+    editingSubjectId = null;
+
+    document.getElementById("subjectTitle").value = "";
+    document.getElementById("subjectDescription").value = "";
+    document.getElementById("subjectOrder").value = 1;
+
+    document.getElementById("saveSubjectBtn").textContent = "إضافة المادة";
+    document.getElementById("cancelEditBtn").classList.add("hidden");
+}
+
+async function deleteSubject(id) {
+    if (!isOwner) return;
+
+    const confirmed = confirm("هل أنت متأكد من حذف هذه المادة؟");
+    if (!confirmed) return;
+
+    subjectMessage("جاري حذف المادة...");
+
+    const { error } = await db
+        .from("subjects")
+        .delete()
+        .eq("id", id);
+
+    if (error) {
+        subjectMessage("تعذر حذف المادة: " + error.message);
+        return;
+    }
+
+    subjectMessage("تم حذف المادة بنجاح.");
+    await loadSubjects();
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
 }
 
 async function logout() {
-
     await db.auth.signOut();
+
+    currentUser = null;
+    isOwner = false;
 
     dashboard.classList.add("hidden");
     authArea.classList.remove("hidden");
@@ -647,8 +931,12 @@ async function logout() {
 }
 
 async function restoreSession() {
+    const { data, error } = await db.auth.getSession();
 
-    const { data } = await db.auth.getSession();
+    if (error) {
+        message("تعذر استعادة الجلسة: " + error.message);
+        return;
+    }
 
     if (data.session) {
         await openDashboard(data.session.user);
@@ -656,8 +944,8 @@ async function restoreSession() {
 }
 
 restoreSession();
-
 </script>
 
 </body>
 </html>
+```
