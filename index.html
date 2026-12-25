@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>رحلة البكالوريا | لوحة الإدارة</title>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
 *{box-sizing:border-box}
 body{margin:0;background:#080d18;color:#fff;font-family:Cairo,sans-serif}
 button,input,textarea,select{font:inherit}
@@ -14,277 +16,573 @@ button{cursor:pointer;border:0}
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .box{background:#121d30;border:1px solid #283650;border-radius:20px;padding:25px;width:100%;max-width:440px}
 h1,h2,h3{margin-top:0}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#091323;color:white;border:1px solid #30415d;border-radius:10px}
+input,textarea,select{
+width:100%;padding:13px;margin:7px 0;background:#091323;
+color:white;border:1px solid #30415d;border-radius:10px
+}
 textarea{min-height:90px;resize:vertical}
 .btn{background:#725bff;color:white;padding:12px 17px;border-radius:10px;font-weight:bold}
 .btn2{background:#1d2b42;color:white;padding:10px 15px;border-radius:10px}
 .layout{display:none}
-aside{position:fixed;right:0;top:0;bottom:0;width:245px;background:#101a2b;padding:20px;border-left:1px solid #283650}
+aside{
+position:fixed;right:0;top:0;bottom:0;width:245px;
+background:#101a2b;padding:20px;border-left:1px solid #283650
+}
 .brand{font-size:20px;font-weight:900;margin-bottom:30px}
-aside button{display:block;width:100%;padding:13px;text-align:right;background:transparent;color:#bdc8dc;border-radius:10px;margin:5px 0}
+aside button{
+display:block;width:100%;padding:13px;text-align:right;
+background:transparent;color:#bdc8dc;border-radius:10px;margin:5px 0
+}
 aside button:hover,aside button.active{background:#29264e;color:white}
 main{margin-right:245px;padding:25px;max-width:1400px}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
 .panel{background:#121d30;border:1px solid #283650;border-radius:17px;padding:20px;margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
 .stat{background:#1b2940;padding:20px;border-radius:15px}
-.stat strong{font-size:25px;color:#25d7bf}
+.stat strong{display:block;font-size:25px;color:#25d7bf;margin-top:8px}
 .page{display:none}
 .page.active{display:block}
-.row{background:#1b2940;padding:15px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.row{
+background:#1b2940;padding:15px;border-radius:12px;margin:10px 0;
+display:flex;justify-content:space-between;gap:12px;align-items:center;
+flex-wrap:wrap
+}
 small,.muted{color:#a5b2c9}
 .message{padding:12px;border-radius:10px;margin:10px 0;background:#202c42}
 .success{color:#45e2ba}
 .error{color:#ff8594}
+button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:750px){
- aside{position:static;width:100%;display:flex;overflow:auto;padding:10px}
- aside .brand{display:none}
- aside button{min-width:max-content;width:auto}
- main{margin:0;padding:14px}
- header{align-items:flex-start;gap:10px}
+aside{position:static;width:100%;display:flex;overflow:auto;padding:10px}
+aside .brand{display:none}
+aside button{min-width:max-content;width:auto}
+main{margin:0;padding:14px}
+header{align-items:flex-start;gap:10px}
 }
 </style>
 </head>
+
 <body>
 
 <section id="login">
- <div class="box">
-  <h1>👑 رحلة البكالوريا</h1>
-  <p class="muted">تسجيل دخول الإدارة والطلاب</p>
-  <input id="email" type="email" placeholder="البريد الإلكتروني">
-  <input id="password" type="password" placeholder="كلمة المرور">
-  <button class="btn" style="width:100%" onclick="signIn()">دخول المنصة</button>
-  <div id="loginMsg"></div>
- </div>
+<div class="box">
+<h1>👑 رحلة البكالوريا</h1>
+<p class="muted">تسجيل دخول الإدارة</p>
+
+<input id="email" type="email" placeholder="البريد الإلكتروني">
+<input id="password" type="password" placeholder="كلمة المرور">
+
+<button class="btn" id="loginButton" style="width:100%" onclick="signIn()">
+دخول المنصة
+</button>
+
+<div id="loginMsg"></div>
+</div>
 </section>
 
 <div class="layout" id="layout">
+
 <aside>
- <div class="brand">👑 رحلة البكالوريا</div>
- <button onclick="go('home',this)" class="active">🏠 الرئيسية</button>
- <button onclick="go('materials',this)">📚 المواد والدروس</button>
- <button onclick="go('announcements',this)">📢 الإعلانات</button>
- <button onclick="go('students',this)">👨‍🎓 الطلاب</button>
- <button onclick="go('exams',this)">📝 الامتحانات</button>
- <button onclick="go('chat',this)">💬 الشات</button>
- <button onclick="go('profile',this)">👤 حسابي</button>
- <button onclick="signOut()">🚪 خروج</button>
+<div class="brand">👑 رحلة البكالوريا</div>
+
+<button onclick="go('home',this)" class="active">🏠 الرئيسية</button>
+<button onclick="go('materials',this)">📚 المواد والدروس</button>
+<button onclick="go('announcements',this)">📢 الإعلانات</button>
+<button onclick="go('students',this)">👨‍🎓 الطلاب</button>
+<button onclick="go('exams',this)">📝 الامتحانات</button>
+<button onclick="go('chat',this)">💬 الشات</button>
+<button onclick="go('profile',this)">👤 حسابي</button>
+<button onclick="signOut()">🚪 خروج</button>
 </aside>
 
 <main>
+
 <header>
- <div>
-  <h2 id="heading">الرئيسية</h2>
-  <small id="welcome">أهلاً بك</small>
- </div>
- <span>👑 لوحة الإدارة</span>
+<div>
+<h2 id="heading">الرئيسية</h2>
+<small id="welcome">أهلاً بك</small>
+</div>
+<span>👑 لوحة الإدارة</span>
 </header>
 
 <section class="page active" id="home">
- <div class="panel">
-  <h2>مرحباً بك في لوحة التحكم</h2>
-  <p class="muted">إدارة منصة رحلة البكالوريا من مكان واحد.</p>
- </div>
- <div class="grid">
-  <div class="stat">دور الحساب<strong id="role">...</strong></div>
-  <div class="stat">عدد الطلاب<strong id="studentCount">...</strong></div>
-  <div class="stat">المواد والدروس<strong id="lessonCount">...</strong></div>
- </div>
- <div class="panel" style="margin-top:20px">
-  <h3>حالة الاتصال</h3>
-  <div id="connection">جاري الفحص...</div>
- </div>
+
+<div class="panel">
+<h2>مرحباً بك في لوحة التحكم</h2>
+<p class="muted">إدارة منصة رحلة البكالوريا من مكان واحد.</p>
+</div>
+
+<div class="grid">
+<div class="stat">دور الحساب<strong id="role">...</strong></div>
+<div class="stat">عدد الطلاب<strong id="studentCount">...</strong></div>
+<div class="stat">عدد الدروس<strong id="lessonCount">...</strong></div>
+<div class="stat">عدد المواد<strong id="subjectCount">...</strong></div>
+</div>
+
+<div class="panel" style="margin-top:20px">
+<h3>حالة الاتصال</h3>
+<div id="connection">جاري الفحص...</div>
+</div>
+
 </section>
 
 <section class="page" id="materials">
- <div class="panel">
-  <h3>إضافة درس جديد</h3>
-  <p class="muted">أدخل بيانات الدرس وروابط الفيديو والملفات.</p>
-  <input id="lessonTitle" placeholder="عنوان الدرس">
-  <input id="lessonSubject" placeholder="اسم المادة">
-  <input id="lessonNumber" type="number" placeholder="رقم الدرس">
-  <textarea id="lessonDescription" placeholder="وصف الدرس والشرح النصي"></textarea>
-  <input id="videoURL" type="url" placeholder="رابط فيديو الشرح">
-  <input id="fileURL" type="url" placeholder="رابط الملف أو المذكرة">
-  <button class="btn" onclick="addLesson()">إضافة الدرس</button>
-  <div id="lessonMsg"></div>
- </div>
- <div class="panel">
-  <h3>الدروس الموجودة</h3>
-  <div id="lessonList">جاري التحميل...</div>
- </div>
+
+<div class="panel">
+<h3>إضافة درس جديد</h3>
+
+<input id="lessonTitle" placeholder="عنوان الدرس">
+
+<select id="lessonSubject">
+<option value="">اختر المادة</option>
+</select>
+
+<input id="lessonNumber" type="number" placeholder="ترتيب الدرس">
+
+<textarea id="lessonDescription" placeholder="محتوى الدرس والشرح النصي"></textarea>
+
+<input id="videoURL" type="url" placeholder="رابط فيديو الشرح">
+<input id="fileURL" type="url" placeholder="رابط ملف المذكرة">
+
+<button class="btn" id="addLessonButton" onclick="addLesson()">
+إضافة الدرس
+</button>
+
+<div id="lessonMsg"></div>
+</div>
+
+<div class="panel">
+<h3>الدروس الموجودة</h3>
+<div id="lessonList">جاري التحميل...</div>
+</div>
+
 </section>
 
 <section class="page" id="announcements">
- <div class="panel">
-  <h3>نشر إعلان</h3>
-  <input id="announcementTitle" placeholder="عنوان الإعلان">
-  <textarea id="announcementText" placeholder="محتوى الإعلان"></textarea>
-  <button class="btn" onclick="addAnnouncement()">نشر الإعلان</button>
-  <div id="announcementMsg"></div>
- </div>
- <div class="panel">
-  <h3>الإعلانات المنشورة</h3>
-  <div id="announcementList"></div>
- </div>
+
+<div class="panel">
+<h3>نشر إعلان</h3>
+
+<input id="announcementTitle" placeholder="عنوان الإعلان">
+<textarea id="announcementText" placeholder="محتوى الإعلان"></textarea>
+
+<button class="btn" onclick="addAnnouncement()">نشر الإعلان</button>
+
+<div id="announcementMsg"></div>
+</div>
+
+<div class="panel">
+<h3>الإعلانات المنشورة</h3>
+<div id="announcementList"></div>
+</div>
+
 </section>
 
 <section class="page" id="students">
- <div class="panel">
-  <h3>الطلاب المسجلون</h3>
-  <div id="studentsList">جاري التحميل...</div>
- </div>
+
+<div class="panel">
+<h3>الطلاب المسجلون</h3>
+<div id="studentsList">جاري التحميل...</div>
+</div>
+
 </section>
 
 <section class="page" id="exams">
- <div class="panel">
-  <h3>الامتحانات</h3>
-  <p class="muted">سيتم ربط إدارة الامتحانات ببنية جدول exams والأسئلة الفعلية، دون افتراض أسماء أعمدة أو كشف الإجابات الصحيحة للطلاب.</p>
- </div>
+<div class="panel">
+<h3>📝 إدارة الامتحانات</h3>
+<p class="muted">
+قسم الامتحانات يحتاج واجهة متوافقة مع جداول exams وquestions
+ودالة submit_exam الموجودة في قاعدة البيانات.
+لم يتم استبدال نظام التصحيح الحالي.
+</p>
+</div>
 </section>
 
 <section class="page" id="chat">
- <div class="panel">
-  <h3>💬 نظام الشات</h3>
-  <p class="muted">نظام الشات الحالي محفوظ في قاعدة البيانات. لن نستبدله أو نغير جداول رسائله.</p>
- </div>
+<div class="panel">
+<h3>💬 نظام الشات</h3>
+<p class="muted">
+نظام الشات الحالي محفوظ كما هو. هذه الصفحة لا تستبدل نظام الرسائل
+ولا تعدّل جداول المحادثات.
+</p>
+</div>
 </section>
 
 <section class="page" id="profile">
- <div class="panel">
-  <h3>حساب المالك</h3>
-  <div id="ownerInfo"></div>
- </div>
+<div class="panel">
+<h3>حسابك</h3>
+<div id="ownerInfo"></div>
+</div>
 </section>
+
 </main>
 </div>
 
 <script>
-const URL="https://bqdmppzjzduinzmtbcni.supabase.co";
-const KEY="sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
-const db=window.supabase.createClient(URL,KEY);
-let user=null,profile=null;
+const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
+const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
 
-const $=id=>document.getElementById(id);
-const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
-function note(id,text,ok=false){
- $(id).innerHTML='<div class="message '+(ok?'success':'error')+'">'+safe(text)+'</div>';
+let user = null;
+let profile = null;
+let subjects = [];
+
+const $ = id => document.getElementById(id);
+
+const escapeHTML = value =>
+  String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+
+function note(id, message, success=false) {
+  $(id).innerHTML =
+    `<div class="message ${success ? "success" : "error"}">
+      ${escapeHTML(message)}
+    </div>`;
 }
 
-async function signIn(){
- $("loginMsg").textContent="جاري التحقق...";
- const {data,error}=await db.auth.signInWithPassword({
-  email:$("email").value.trim(),
-  password:$("password").value
- });
- if(error){note("loginMsg",error.message);return}
- await initialize(data.user);
+function isAdmin() {
+  return ["owner","admin"].includes(profile?.role);
 }
 
-async function initialize(u){
- user=u;
- const {data,error}=await db.from("profiles").select("*").eq("id",u.id).single();
- if(error){note("loginMsg","تعذر قراءة ملف الحساب: "+error.message);return}
- profile=data;
+async function signIn() {
+  const email = $("email").value.trim();
+  const password = $("password").value;
 
- $("login").style.display="none";
- $("layout").style.display="block";
- $("welcome").textContent="أهلاً "+(profile.full_name||u.email);
- $("role").textContent=profile.role||"student";
- $("ownerInfo").innerHTML=`
-  <div class="row">الاسم: ${safe(profile.full_name)}</div>
-  <div class="row">البريد: ${safe(u.email)}</div>
-  <div class="row">الصلاحية: ${safe(profile.role)}</div>
- `;
- if(profile.role!=="owner" && profile.role!=="admin"){
-  $("materials").innerHTML='<div class="panel"><h3>حساب طالب</h3><p>لا تملك صلاحية الإدارة.</p></div>';
-  $("announcements").innerHTML='<div class="panel"><h3>الإعلانات</h3><p>لا تملك صلاحية الإدارة.</p></div>';
-  document.querySelectorAll("aside button").forEach(b=>{
-   if(["materials","announcements","students"].some(x=>b.getAttribute("onclick")?.includes(x)))b.style.display="none";
-  });
- }
- await refresh();
+  if (!email || !password) {
+    note("loginMsg","اكتب البريد الإلكتروني وكلمة المرور.");
+    return;
+  }
+
+  $("loginButton").disabled = true;
+  $("loginMsg").textContent = "جاري تسجيل الدخول...";
+
+  try {
+    const {data,error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    await initialize(data.user);
+
+  } catch(error) {
+    note("loginMsg",error.message || "تعذر تسجيل الدخول.");
+  } finally {
+    $("loginButton").disabled = false;
+  }
 }
 
-async function refresh(){
- await Promise.all([loadLessons(),loadStudents(),loadAnnouncements()]);
- $("connection").innerHTML='<span class="success">تم الاتصال بقاعدة البيانات وتسجيل الدخول.</span>';
+async function initialize(currentUser) {
+  user = currentUser;
+
+  const {data,error} = await db
+    .from("profiles")
+    .select("id,full_name,role,grade,points")
+    .eq("id",user.id)
+    .single();
+
+  if (error || !data) {
+    note("loginMsg","تعذر قراءة ملف الحساب: " + (error?.message || ""));
+    return;
+  }
+
+  profile = data;
+
+  $("login").style.display = "none";
+  $("layout").style.display = "block";
+
+  $("welcome").textContent =
+    "أهلاً " + (profile.full_name || user.email);
+
+  $("role").textContent = profile.role || "student";
+
+  $("ownerInfo").innerHTML = `
+    <div class="row">الاسم: ${escapeHTML(profile.full_name)}</div>
+    <div class="row">البريد: ${escapeHTML(user.email)}</div>
+    <div class="row">الصلاحية: ${escapeHTML(profile.role)}</div>
+    <div class="row">الصف الدراسي: ${escapeHTML(profile.grade)}</div>
+    <div class="row">النقاط: ${escapeHTML(profile.points)}</div>
+  `;
+
+  if (!isAdmin()) {
+    $("connection").innerHTML =
+      '<span class="error">هذا الحساب لا يمتلك صلاحيات الإدارة.</span>';
+
+    document.querySelectorAll("aside button").forEach(button => {
+      const action = button.getAttribute("onclick") || "";
+      if (["materials","announcements","students","exams"].some(x => action.includes(x))) {
+        button.style.display = "none";
+      }
+    });
+
+    document.querySelectorAll(".page").forEach(page => {
+      if (page.id !== "home" && page.id !== "profile" && page.id !== "chat") {
+        page.innerHTML = '<div class="panel">لا تملك صلاحية الوصول إلى هذا القسم.</div>';
+      }
+    });
+
+    return;
+  }
+
+  await refresh();
 }
 
-function go(id,button){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- $(id).classList.add("active");
- document.querySelectorAll("aside button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- $("heading").textContent=button.textContent;
+async function refresh() {
+  $("connection").textContent = "جاري تحميل البيانات...";
+
+  try {
+    await Promise.all([
+      loadSubjects(),
+      loadLessons(),
+      loadStudents(),
+      loadAnnouncements()
+    ]);
+
+    $("connection").innerHTML =
+      '<span class="success">تم الاتصال وتحميل البيانات.</span>';
+
+  } catch(error) {
+    $("connection").innerHTML =
+      '<span class="error">حدث خطأ أثناء تحميل البيانات.</span>';
+  }
 }
 
-async function loadLessons(){
- const {data,error}=await db.from("lessons").select("*").limit(100);
- if(error){$("lessonList").textContent="تعذر تحميل الدروس: "+error.message;return}
- $("lessonCount").textContent=data.length;
- $("lessonList").innerHTML=data.map(x=>`
-  <div class="row">
-   <div><b>${safe(x.title||x.name||"درس")}</b><br><small>${safe(x.description||"")}</small></div>
-   <span>${safe(x.subject||"")}</span>
-  </div>`).join("")||"لا توجد دروس.";
+function go(id,button) {
+  const page = $(id);
+  if (!page) return;
+
+  document.querySelectorAll(".page").forEach(p =>
+    p.classList.remove("active")
+  );
+
+  page.classList.add("active");
+
+  document.querySelectorAll("aside button").forEach(b =>
+    b.classList.remove("active")
+  );
+
+  button.classList.add("active");
+  $("heading").textContent = button.textContent;
 }
 
-async function addLesson(){
- if(!["owner","admin"].includes(profile?.role)){note("lessonMsg","ليس لديك صلاحية.");return}
- const title=$("lessonTitle").value.trim();
- const subject=$("lessonSubject").value.trim();
- if(!title||!subject){note("lessonMsg","أدخل عنوان الدرس والمادة.");return}
- const record={
-  title,
-  subject,
-  description:$("lessonDescription").value.trim(),
-  video_url:$("videoURL").value.trim()||null,
-  file_url:$("fileURL").value.trim()||null
- };
- const {error}=await db.from("lessons").insert(record);
- if(error){note("lessonMsg","لم تتم الإضافة. قد تختلف أعمدة الجدول: "+error.message);return}
- note("lessonMsg","تمت إضافة الدرس.",true);
- ["lessonTitle","lessonSubject","lessonNumber","lessonDescription","videoURL","fileURL"].forEach(x=>$(x).value="");
- await loadLessons();
+async function loadSubjects() {
+  const {data,error} = await db
+    .from("subjects")
+    .select("id,title")
+    .order("sort_order");
+
+  if (error) throw error;
+
+  subjects = data || [];
+
+  $("subjectCount").textContent = subjects.length;
+
+  $("lessonSubject").innerHTML =
+    '<option value="">اختر المادة</option>' +
+    subjects.map(subject =>
+      `<option value="${escapeHTML(subject.id)}">
+        ${escapeHTML(subject.title)}
+      </option>`
+    ).join("");
 }
 
-async function loadAnnouncements(){
- const {data,error}=await db.from("announcements").select("*").limit(50);
- if(error){$("announcementList").textContent="تعذر تحميل الإعلانات.";return}
- $("announcementList").innerHTML=data.map(x=>`
-  <div class="row"><b>${safe(x.title||"إعلان")}</b><span>${safe(x.content||x.message||"")}</span></div>
- `).join("")||"لا توجد إعلانات.";
+async function loadLessons() {
+  const {data,error} = await db
+    .from("lessons")
+    .select("*")
+    .order("sort_order")
+    .limit(100);
+
+  if (error) throw error;
+
+  const lessons = data || [];
+
+  $("lessonCount").textContent = lessons.length;
+
+  const subjectMap = Object.fromEntries(
+    subjects.map(subject => [subject.id,subject.title])
+  );
+
+  $("lessonList").innerHTML = lessons.map(lesson => `
+    <div class="row">
+      <div>
+        <b>${escapeHTML(lesson.title)}</b>
+        <br>
+        <small>${escapeHTML(lesson.content)}</small>
+      </div>
+      <span>${escapeHTML(subjectMap[lesson.subject_id] || "مادة غير محددة")}</span>
+    </div>
+  `).join("") || "لا توجد دروس حتى الآن.";
 }
 
-async function addAnnouncement(){
- const title=$("announcementTitle").value.trim();
- const content=$("announcementText").value.trim();
- if(!title||!content){note("announcementMsg","أدخل العنوان والمحتوى.");return}
- const {error}=await db.from("announcements").insert({title,content});
- if(error){note("announcementMsg","تعذر النشر: "+error.message);return}
- note("announcementMsg","تم نشر الإعلان.",true);
- $("announcementTitle").value="";
- $("announcementText").value="";
- await loadAnnouncements();
+async function addLesson() {
+  if (!isAdmin()) {
+    note("lessonMsg","ليس لديك صلاحية إضافة الدروس.");
+    return;
+  }
+
+  const title = $("lessonTitle").value.trim();
+  const subjectId = $("lessonSubject").value;
+
+  if (!title || !subjectId) {
+    note("lessonMsg","أدخل عنوان الدرس واختر المادة.");
+    return;
+  }
+
+  const record = {
+    title,
+    subject_id: subjectId,
+    content: $("lessonDescription").value.trim(),
+    video_url: $("videoURL").value.trim() || null,
+    pdf_url: $("fileURL").value.trim() || null,
+    sort_order: Number($("lessonNumber").value) || 0
+  };
+
+  $("addLessonButton").disabled = true;
+
+  try {
+    const {error} = await db.from("lessons").insert(record);
+
+    if (error) throw error;
+
+    note("lessonMsg","تمت إضافة الدرس بنجاح.",true);
+
+    [
+      "lessonTitle",
+      "lessonNumber",
+      "lessonDescription",
+      "videoURL",
+      "fileURL"
+    ].forEach(id => $(id).value = "");
+
+    $("lessonSubject").value = "";
+
+    await loadLessons();
+
+  } catch(error) {
+    note("lessonMsg","تعذر إضافة الدرس: " + error.message);
+  } finally {
+    $("addLessonButton").disabled = false;
+  }
 }
 
-async function loadStudents(){
- const {count,error}=await db.from("profiles").select("id",{count:"exact",head:true});
- if(error){$("studentCount").textContent="غير متاح";$("studentsList").textContent=error.message;return}
- $("studentCount").textContent=count??0;
- $("studentsList").textContent="إجمالي الحسابات: "+(count??0);
+async function loadAnnouncements() {
+  const {data,error} = await db
+    .from("announcements")
+    .select("*")
+    .order("created_at",{ascending:false})
+    .limit(50);
+
+  if (error) throw error;
+
+  $("announcementList").innerHTML = (data || []).map(item => `
+    <div class="row">
+      <div>
+        <b>${escapeHTML(item.title)}</b>
+        <br>
+        <small>${escapeHTML(item.body)}</small>
+      </div>
+    </div>
+  `).join("") || "لا توجد إعلانات منشورة.";
 }
 
-async function signOut(){
- await db.auth.signOut();
- location.reload();
+async function addAnnouncement() {
+  if (!isAdmin()) {
+    note("announcementMsg","ليس لديك صلاحية نشر الإعلانات.");
+    return;
+  }
+
+  const title = $("announcementTitle").value.trim();
+  const body = $("announcementText").value.trim();
+
+  if (!title || !body) {
+    note("announcementMsg","أدخل عنوان الإعلان ومحتواه.");
+    return;
+  }
+
+  try {
+    const {error} = await db
+      .from("announcements")
+      .insert({
+        title,
+        body,
+        created_by: user.id
+      });
+
+    if (error) throw error;
+
+    note("announcementMsg","تم نشر الإعلان بنجاح.",true);
+
+    $("announcementTitle").value = "";
+    $("announcementText").value = "";
+
+    await loadAnnouncements();
+
+  } catch(error) {
+    note("announcementMsg","تعذر نشر الإعلان: " + error.message);
+  }
 }
 
-db.auth.getSession().then(({data})=>{
- if(data.session)initialize(data.session.user);
+async function loadStudents() {
+  const {data,count,error} = await db
+    .from("profiles")
+    .select("id,full_name,grade,points,created_at",{count:"exact"})
+    .eq("role","student")
+    .order("created_at",{ascending:false})
+    .limit(100);
+
+  if (error) throw error;
+
+  $("studentCount").textContent = count ?? 0;
+
+  $("studentsList").innerHTML = (data || []).map(student => `
+    <div class="row">
+      <div>
+        <b>${escapeHTML(student.full_name || "طالب")}</b>
+        <br>
+        <small>الصف: ${escapeHTML(student.grade || "غير محدد")}</small>
+      </div>
+      <span>النقاط: ${escapeHTML(student.points ?? 0)}</span>
+    </div>
+  `).join("") || "لا يوجد طلاب مسجلون.";
+}
+
+async function signOut() {
+  await db.auth.signOut();
+  location.reload();
+}
+
+db.auth.onAuthStateChange((event,session) => {
+  if (event === "SIGNED_OUT") {
+    location.reload();
+  }
 });
+
+async function checkSession() {
+  const {data,error} = await db.auth.getSession();
+
+  if (error) {
+    note("loginMsg",error.message);
+    return;
+  }
+
+  if (data.session) {
+    await initialize(data.session.user);
+  }
+}
+
+checkSession();
 </script>
+
 </body>
 </html>
