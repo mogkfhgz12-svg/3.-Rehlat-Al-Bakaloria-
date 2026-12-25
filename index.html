@@ -2,645 +2,289 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>رحلة البكالوريا</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>رحلة البكالوريا | لوحة الإدارة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
-
-:root {
-  --bg:#080d18;
-  --panel:#111a2b;
-  --panel2:#172238;
-  --primary:#745cff;
-  --secondary:#20d6bd;
-  --text:#f5f7ff;
-  --muted:#929db4;
-  --border:rgba(255,255,255,.08);
-}
-
 *{box-sizing:border-box}
-
-body{
- margin:0;
- font-family:'Cairo',sans-serif;
- background:var(--bg);
- color:var(--text);
-}
-
-button,input{font-family:inherit}
-
-button{
- cursor:pointer;
- border:0;
-}
-
-.login{
- min-height:100vh;
- display:flex;
- justify-content:center;
- align-items:center;
- padding:20px;
- background:radial-gradient(circle at top,#252052,#080d18 65%);
-}
-
-.login-box{
- width:100%;
- max-width:420px;
- background:var(--panel);
- border:1px solid var(--border);
- padding:30px;
- border-radius:25px;
- text-align:center;
-}
-
-.logo{
- width:75px;
- height:75px;
- border-radius:22px;
- display:grid;
- place-items:center;
- margin:auto;
- background:linear-gradient(135deg,var(--primary),#20d6bd);
- font-size:35px;
-}
-
-.login-box h1{font-size:25px;margin-bottom:5px}
-.login-box p{color:var(--muted)}
-
-input{
- width:100%;
- padding:14px;
- margin:8px 0;
- border-radius:12px;
- background:#080f1e;
- color:white;
- border:1px solid var(--border);
- outline:none;
-}
-
-.primary{
- background:linear-gradient(135deg,var(--primary),#5840d9);
- color:white;
- padding:13px 20px;
- border-radius:12px;
- font-weight:800;
- width:100%;
- margin-top:10px;
-}
-
-.app{display:none;min-height:100vh}
-
-.sidebar{
- position:fixed;
- right:0;
- top:0;
- bottom:0;
- width:255px;
- background:#0d1525;
- border-left:1px solid var(--border);
- padding:22px 15px;
- overflow:auto;
-}
-
-.brand{
- display:flex;
- align-items:center;
- gap:12px;
- font-weight:900;
- font-size:19px;
- margin-bottom:35px;
-}
-
-.brand-icon{
- width:43px;
- height:43px;
- border-radius:13px;
- background:linear-gradient(135deg,var(--primary),var(--secondary));
- display:grid;
- place-items:center;
-}
-
-.nav-title{
- color:var(--muted);
- font-size:12px;
- padding:10px;
-}
-
-.nav button{
- display:flex;
- align-items:center;
- gap:12px;
- width:100%;
- padding:13px;
- color:#aeb8cc;
- background:transparent;
- border-radius:12px;
- text-align:right;
- margin:4px 0;
- font-weight:700;
-}
-
-.nav button.active,.nav button:hover{
- background:#202448;
- color:white;
-}
-
-.main{
- margin-right:255px;
- padding:25px;
-}
-
-.topbar{
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:15px;
- margin-bottom:25px;
-}
-
-.topbar h2{margin:0;font-size:23px}
-
-.user{
- background:var(--panel);
- padding:10px 15px;
- border-radius:13px;
- color:var(--secondary);
-}
-
-.welcome{
- padding:30px;
- border-radius:22px;
- background:linear-gradient(120deg,#34256f,#18294a);
- margin-bottom:22px;
- position:relative;
- overflow:hidden;
-}
-
-.welcome h2{font-size:25px;margin:0 0 8px}
-.welcome p{color:#d1d3eb;margin:0}
-
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
- gap:15px;
- margin-bottom:25px;
-}
-
-.card{
- background:var(--panel);
- border:1px solid var(--border);
- padding:20px;
- border-radius:18px;
-}
-
-.card .icon{font-size:28px}
-.card h3{margin:10px 0 3px}
-.card p{color:var(--muted);font-size:13px;margin:0}
-
-.section{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:18px;
- padding:20px;
- margin-bottom:20px;
-}
-
-.section-title{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:15px;
-}
-
-.section-title h3{margin:0}
-
-.content{
- display:none;
-}
-
-.content.active{display:block}
-
-.item{
- background:var(--panel2);
- padding:15px;
- border-radius:13px;
- margin:10px 0;
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:10px;
-}
-
-.item button{
- background:var(--primary);
- color:white;
- padding:8px 13px;
- border-radius:9px;
-}
-
-.muted{color:var(--muted)}
-
-.logout{
- background:#4a202d!important;
- color:#ff9aa9!important;
-}
-
-.mobile-menu{
- display:none;
- background:var(--panel);
- color:white;
- padding:10px 15px;
- border-radius:10px;
-}
-
-@media(max-width:850px){
- .sidebar{transform:translateX(100%);z-index:10;transition:.3s}
- .sidebar.open{transform:translateX(0)}
- .main{margin-right:0;padding:15px}
- .mobile-menu{display:block}
- .topbar h2{font-size:18px}
+body{margin:0;background:#080d18;color:#fff;font-family:Cairo,sans-serif}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.box{background:#121d30;border:1px solid #283650;border-radius:20px;padding:25px;width:100%;max-width:440px}
+h1,h2,h3{margin-top:0}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#091323;color:white;border:1px solid #30415d;border-radius:10px}
+textarea{min-height:90px;resize:vertical}
+.btn{background:#725bff;color:white;padding:12px 17px;border-radius:10px;font-weight:bold}
+.btn2{background:#1d2b42;color:white;padding:10px 15px;border-radius:10px}
+.layout{display:none}
+aside{position:fixed;right:0;top:0;bottom:0;width:245px;background:#101a2b;padding:20px;border-left:1px solid #283650}
+.brand{font-size:20px;font-weight:900;margin-bottom:30px}
+aside button{display:block;width:100%;padding:13px;text-align:right;background:transparent;color:#bdc8dc;border-radius:10px;margin:5px 0}
+aside button:hover,aside button.active{background:#29264e;color:white}
+main{margin-right:245px;padding:25px;max-width:1400px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.panel{background:#121d30;border:1px solid #283650;border-radius:17px;padding:20px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.stat{background:#1b2940;padding:20px;border-radius:15px}
+.stat strong{font-size:25px;color:#25d7bf}
+.page{display:none}
+.page.active{display:block}
+.row{background:#1b2940;padding:15px;border-radius:12px;margin:10px 0;display:flex;justify-content:space-between;gap:12px;align-items:center}
+small,.muted{color:#a5b2c9}
+.message{padding:12px;border-radius:10px;margin:10px 0;background:#202c42}
+.success{color:#45e2ba}
+.error{color:#ff8594}
+@media(max-width:750px){
+ aside{position:static;width:100%;display:flex;overflow:auto;padding:10px}
+ aside .brand{display:none}
+ aside button{min-width:max-content;width:auto}
+ main{margin:0;padding:14px}
+ header{align-items:flex-start;gap:10px}
 }
 </style>
 </head>
-
 <body>
 
-<div class="login" id="loginScreen">
- <div class="login-box">
-  <div class="logo">👑</div>
-  <h1>رحلة البكالوريا</h1>
-  <p>ابدأ رحلتك نحو التفوق والنجاح</p>
-
+<section id="login">
+ <div class="box">
+  <h1>👑 رحلة البكالوريا</h1>
+  <p class="muted">تسجيل دخول الإدارة والطلاب</p>
   <input id="email" type="email" placeholder="البريد الإلكتروني">
   <input id="password" type="password" placeholder="كلمة المرور">
-
-  <button class="primary" onclick="login()">تسجيل الدخول</button>
-  <p id="loginMessage"></p>
+  <button class="btn" style="width:100%" onclick="signIn()">دخول المنصة</button>
+  <div id="loginMsg"></div>
  </div>
-</div>
+</section>
 
-<div class="app" id="app">
-
-<aside class="sidebar" id="sidebar">
- <div class="brand">
-  <div class="brand-icon">👑</div>
-  <span>رحلة البكالوريا</span>
- </div>
-
- <div class="nav-title">القائمة الرئيسية</div>
-
- <div class="nav">
-  <button class="active" onclick="showPage('home',this)">🏠 الرئيسية</button>
-  <button onclick="showPage('subjects',this)">📚 المواد والدروس</button>
-  <button onclick="showPage('exams',this)">📝 الامتحانات</button>
-  <button onclick="showPage('mistakes',this)">❌ بنك الأخطاء</button>
-  <button onclick="showPage('chat',this)">💬 الجروبات والشات</button>
-  <button onclick="showPage('rooms',this)">👥 غرف المذاكرة</button>
-  <button onclick="showPage('points',this)">🏆 النقاط والمتصدرون</button>
-  <button onclick="showPage('notifications',this)">🔔 الإشعارات</button>
-  <button onclick="showPage('profile',this)">👤 ملفي الشخصي</button>
- </div>
-
- <div class="nav-title">الحساب</div>
- <div class="nav">
-  <button class="logout" onclick="logout()">🚪 تسجيل الخروج</button>
- </div>
+<div class="layout" id="layout">
+<aside>
+ <div class="brand">👑 رحلة البكالوريا</div>
+ <button onclick="go('home',this)" class="active">🏠 الرئيسية</button>
+ <button onclick="go('materials',this)">📚 المواد والدروس</button>
+ <button onclick="go('announcements',this)">📢 الإعلانات</button>
+ <button onclick="go('students',this)">👨‍🎓 الطلاب</button>
+ <button onclick="go('exams',this)">📝 الامتحانات</button>
+ <button onclick="go('chat',this)">💬 الشات</button>
+ <button onclick="go('profile',this)">👤 حسابي</button>
+ <button onclick="signOut()">🚪 خروج</button>
 </aside>
 
-<main class="main">
-
- <div class="topbar">
-  <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-  <h2 id="pageTitle">الرئيسية</h2>
-  <div class="user" id="userName">طالب</div>
+<main>
+<header>
+ <div>
+  <h2 id="heading">الرئيسية</h2>
+  <small id="welcome">أهلاً بك</small>
  </div>
+ <span>👑 لوحة الإدارة</span>
+</header>
 
- <section class="content active" id="home">
-  <div class="welcome">
-   <h2>أهلاً بك في رحلة البكالوريا 👑</h2>
-   <p>كل خطوة بتقربك من حلمك. ابدأ يومك بالإنجاز.</p>
-  </div>
+<section class="page active" id="home">
+ <div class="panel">
+  <h2>مرحباً بك في لوحة التحكم</h2>
+  <p class="muted">إدارة منصة رحلة البكالوريا من مكان واحد.</p>
+ </div>
+ <div class="grid">
+  <div class="stat">دور الحساب<strong id="role">...</strong></div>
+  <div class="stat">عدد الطلاب<strong id="studentCount">...</strong></div>
+  <div class="stat">المواد والدروس<strong id="lessonCount">...</strong></div>
+ </div>
+ <div class="panel" style="margin-top:20px">
+  <h3>حالة الاتصال</h3>
+  <div id="connection">جاري الفحص...</div>
+ </div>
+</section>
 
-  <div class="grid">
-   <div class="card"><div class="icon">📚</div><h3>المواد</h3><p>تابع جميع موادك الدراسية</p></div>
-   <div class="card"><div class="icon">📝</div><h3>الامتحانات</h3><p>اختبر مستواك باستمرار</p></div>
-   <div class="card"><div class="icon">🏆</div><h3>نقاطي</h3><p id="pointsValue">0 نقطة</p></div>
-   <div class="card"><div class="icon">🔥</div><h3>سلسلة الالتزام</h3><p id="streakValue">0 يوم</p></div>
-  </div>
+<section class="page" id="materials">
+ <div class="panel">
+  <h3>إضافة درس جديد</h3>
+  <p class="muted">أدخل بيانات الدرس وروابط الفيديو والملفات.</p>
+  <input id="lessonTitle" placeholder="عنوان الدرس">
+  <input id="lessonSubject" placeholder="اسم المادة">
+  <input id="lessonNumber" type="number" placeholder="رقم الدرس">
+  <textarea id="lessonDescription" placeholder="وصف الدرس والشرح النصي"></textarea>
+  <input id="videoURL" type="url" placeholder="رابط فيديو الشرح">
+  <input id="fileURL" type="url" placeholder="رابط الملف أو المذكرة">
+  <button class="btn" onclick="addLesson()">إضافة الدرس</button>
+  <div id="lessonMsg"></div>
+ </div>
+ <div class="panel">
+  <h3>الدروس الموجودة</h3>
+  <div id="lessonList">جاري التحميل...</div>
+ </div>
+</section>
 
-  <div class="section">
-   <div class="section-title"><h3>📢 آخر الإعلانات</h3></div>
-   <div id="announcements"><p class="muted">جاري تحميل الإعلانات...</p></div>
-  </div>
- </section>
+<section class="page" id="announcements">
+ <div class="panel">
+  <h3>نشر إعلان</h3>
+  <input id="announcementTitle" placeholder="عنوان الإعلان">
+  <textarea id="announcementText" placeholder="محتوى الإعلان"></textarea>
+  <button class="btn" onclick="addAnnouncement()">نشر الإعلان</button>
+  <div id="announcementMsg"></div>
+ </div>
+ <div class="panel">
+  <h3>الإعلانات المنشورة</h3>
+  <div id="announcementList"></div>
+ </div>
+</section>
 
- <section class="content" id="subjects">
-  <div class="section">
-   <div class="section-title"><h3>📚 المواد والدروس</h3></div>
-   <div id="lessonsList"><p class="muted">جاري تحميل المحتوى...</p></div>
-  </div>
- </section>
+<section class="page" id="students">
+ <div class="panel">
+  <h3>الطلاب المسجلون</h3>
+  <div id="studentsList">جاري التحميل...</div>
+ </div>
+</section>
 
- <section class="content" id="exams">
-  <div class="section">
-   <h3>📝 الامتحانات</h3>
-   <div id="examsList"><p class="muted">جاري تحميل الامتحانات...</p></div>
-  </div>
- </section>
+<section class="page" id="exams">
+ <div class="panel">
+  <h3>الامتحانات</h3>
+  <p class="muted">سيتم ربط إدارة الامتحانات ببنية جدول exams والأسئلة الفعلية، دون افتراض أسماء أعمدة أو كشف الإجابات الصحيحة للطلاب.</p>
+ </div>
+</section>
 
- <section class="content" id="mistakes">
-  <div class="section">
-   <h3>❌ بنك الأخطاء</h3>
-   <p class="muted">سيتم عرض الأسئلة التي أخطأت فيها هنا عند تفعيل ربط نتائج الامتحانات.</p>
-  </div>
- </section>
+<section class="page" id="chat">
+ <div class="panel">
+  <h3>💬 نظام الشات</h3>
+  <p class="muted">نظام الشات الحالي محفوظ في قاعدة البيانات. لن نستبدله أو نغير جداول رسائله.</p>
+ </div>
+</section>
 
- <section class="content" id="chat">
-  <div class="section">
-   <h3>💬 الجروبات والشات</h3>
-   <p class="muted">نظام المحادثات الحالي محفوظ كما هو. افتح نظام الشات المرتبط بمشروعك من هنا بعد تحديد صفحة الشات الحالية.</p>
-  </div>
- </section>
-
- <section class="content" id="rooms">
-  <div class="section">
-   <h3>👥 غرف المذاكرة</h3>
-   <p class="muted">غرف المذاكرة المتاحة ستظهر هنا.</p>
-  </div>
- </section>
-
- <section class="content" id="points">
-  <div class="section">
-   <h3>🏆 لوحة المتصدرين</h3>
-   <div id="leaderboard"></div>
-  </div>
- </section>
-
- <section class="content" id="notifications">
-  <div class="section">
-   <h3>🔔 الإشعارات</h3>
-   <div id="notificationsList"></div>
-  </div>
- </section>
-
- <section class="content" id="profile">
-  <div class="section">
-   <h3>👤 الملف الشخصي</h3>
-   <div id="profileInfo"></div>
-  </div>
- </section>
-
+<section class="page" id="profile">
+ <div class="panel">
+  <h3>حساب المالك</h3>
+  <div id="ownerInfo"></div>
+ </div>
+</section>
 </main>
 </div>
 
 <script>
-const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+const URL="https://bqdmppzjzduinzmtbcni.supabase.co";
+const KEY="sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+const db=window.supabase.createClient(URL,KEY);
+let user=null,profile=null;
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const safe=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-let currentUser = null;
-let profile = null;
-
-async function login(){
- const email = document.getElementById("email").value.trim();
- const password = document.getElementById("password").value;
-
- const msg = document.getElementById("loginMessage");
- msg.textContent = "جاري تسجيل الدخول...";
-
- const {data,error} = await db.auth.signInWithPassword({email,password});
-
- if(error){
-  msg.textContent = "تعذر تسجيل الدخول: " + error.message;
-  return;
- }
-
- await startApp(data.user);
+function note(id,text,ok=false){
+ $(id).innerHTML='<div class="message '+(ok?'success':'error')+'">'+safe(text)+'</div>';
 }
 
-async function logout(){
+async function signIn(){
+ $("loginMsg").textContent="جاري التحقق...";
+ const {data,error}=await db.auth.signInWithPassword({
+  email:$("email").value.trim(),
+  password:$("password").value
+ });
+ if(error){note("loginMsg",error.message);return}
+ await initialize(data.user);
+}
+
+async function initialize(u){
+ user=u;
+ const {data,error}=await db.from("profiles").select("*").eq("id",u.id).single();
+ if(error){note("loginMsg","تعذر قراءة ملف الحساب: "+error.message);return}
+ profile=data;
+
+ $("login").style.display="none";
+ $("layout").style.display="block";
+ $("welcome").textContent="أهلاً "+(profile.full_name||u.email);
+ $("role").textContent=profile.role||"student";
+ $("ownerInfo").innerHTML=`
+  <div class="row">الاسم: ${safe(profile.full_name)}</div>
+  <div class="row">البريد: ${safe(u.email)}</div>
+  <div class="row">الصلاحية: ${safe(profile.role)}</div>
+ `;
+ if(profile.role!=="owner" && profile.role!=="admin"){
+  $("materials").innerHTML='<div class="panel"><h3>حساب طالب</h3><p>لا تملك صلاحية الإدارة.</p></div>';
+  $("announcements").innerHTML='<div class="panel"><h3>الإعلانات</h3><p>لا تملك صلاحية الإدارة.</p></div>';
+  document.querySelectorAll("aside button").forEach(b=>{
+   if(["materials","announcements","students"].some(x=>b.getAttribute("onclick")?.includes(x)))b.style.display="none";
+  });
+ }
+ await refresh();
+}
+
+async function refresh(){
+ await Promise.all([loadLessons(),loadStudents(),loadAnnouncements()]);
+ $("connection").innerHTML='<span class="success">تم الاتصال بقاعدة البيانات وتسجيل الدخول.</span>';
+}
+
+function go(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("aside button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ $("heading").textContent=button.textContent;
+}
+
+async function loadLessons(){
+ const {data,error}=await db.from("lessons").select("*").limit(100);
+ if(error){$("lessonList").textContent="تعذر تحميل الدروس: "+error.message;return}
+ $("lessonCount").textContent=data.length;
+ $("lessonList").innerHTML=data.map(x=>`
+  <div class="row">
+   <div><b>${safe(x.title||x.name||"درس")}</b><br><small>${safe(x.description||"")}</small></div>
+   <span>${safe(x.subject||"")}</span>
+  </div>`).join("")||"لا توجد دروس.";
+}
+
+async function addLesson(){
+ if(!["owner","admin"].includes(profile?.role)){note("lessonMsg","ليس لديك صلاحية.");return}
+ const title=$("lessonTitle").value.trim();
+ const subject=$("lessonSubject").value.trim();
+ if(!title||!subject){note("lessonMsg","أدخل عنوان الدرس والمادة.");return}
+ const record={
+  title,
+  subject,
+  description:$("lessonDescription").value.trim(),
+  video_url:$("videoURL").value.trim()||null,
+  file_url:$("fileURL").value.trim()||null
+ };
+ const {error}=await db.from("lessons").insert(record);
+ if(error){note("lessonMsg","لم تتم الإضافة. قد تختلف أعمدة الجدول: "+error.message);return}
+ note("lessonMsg","تمت إضافة الدرس.",true);
+ ["lessonTitle","lessonSubject","lessonNumber","lessonDescription","videoURL","fileURL"].forEach(x=>$(x).value="");
+ await loadLessons();
+}
+
+async function loadAnnouncements(){
+ const {data,error}=await db.from("announcements").select("*").limit(50);
+ if(error){$("announcementList").textContent="تعذر تحميل الإعلانات.";return}
+ $("announcementList").innerHTML=data.map(x=>`
+  <div class="row"><b>${safe(x.title||"إعلان")}</b><span>${safe(x.content||x.message||"")}</span></div>
+ `).join("")||"لا توجد إعلانات.";
+}
+
+async function addAnnouncement(){
+ const title=$("announcementTitle").value.trim();
+ const content=$("announcementText").value.trim();
+ if(!title||!content){note("announcementMsg","أدخل العنوان والمحتوى.");return}
+ const {error}=await db.from("announcements").insert({title,content});
+ if(error){note("announcementMsg","تعذر النشر: "+error.message);return}
+ note("announcementMsg","تم نشر الإعلان.",true);
+ $("announcementTitle").value="";
+ $("announcementText").value="";
+ await loadAnnouncements();
+}
+
+async function loadStudents(){
+ const {count,error}=await db.from("profiles").select("id",{count:"exact",head:true});
+ if(error){$("studentCount").textContent="غير متاح";$("studentsList").textContent=error.message;return}
+ $("studentCount").textContent=count??0;
+ $("studentsList").textContent="إجمالي الحسابات: "+(count??0);
+}
+
+async function signOut(){
  await db.auth.signOut();
  location.reload();
 }
 
-async function startApp(user){
- currentUser = user;
-
- const {data,error} = await db
-  .from("profiles")
-  .select("*")
-  .eq("id",user.id)
-  .single();
-
- if(error){
-  alert("تعذر تحميل الملف الشخصي: "+error.message);
-  return;
- }
-
- profile = data;
-
- document.getElementById("loginScreen").style.display="none";
- document.getElementById("app").style.display="block";
-
- document.getElementById("userName").textContent =
-  profile.full_name || user.email;
-
- document.getElementById("pointsValue").textContent =
-  (profile.points || 0)+" نقطة";
-
- document.getElementById("streakValue").textContent =
-  (profile.streak_days || 0)+" يوم";
-
- renderProfile();
- await Promise.all([
-  loadAnnouncements(),
-  loadLessons(),
-  loadExams(),
-  loadLeaderboard(),
-  loadNotifications()
- ]);
-}
-
-function showPage(id,button){
- document.querySelectorAll(".content").forEach(x=>x.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-
- document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
- if(button)button.classList.add("active");
-
- const titles={
-  home:"الرئيسية",
-  subjects:"المواد والدروس",
-  exams:"الامتحانات",
-  mistakes:"بنك الأخطاء",
-  chat:"الجروبات والشات",
-  rooms:"غرف المذاكرة",
-  points:"النقاط والمتصدرون",
-  notifications:"الإشعارات",
-  profile:"ملفي الشخصي"
- };
-
- document.getElementById("pageTitle").textContent=titles[id];
- document.getElementById("sidebar").classList.remove("open");
-}
-
-function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
-}
-
-async function loadAnnouncements(){
- const box=document.getElementById("announcements");
-
- const {data,error}=await db
-  .from("announcements")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(10);
-
- if(error){
-  box.innerHTML='<p class="muted">تعذر تحميل الإعلانات.</p>';
-  return;
- }
-
- box.innerHTML=data.length?data.map(x=>`
-  <div class="item">
-   <div><strong>${escapeHTML(x.title || "إعلان")}</strong>
-   <p class="muted">${escapeHTML(x.content || x.message || "")}</p></div>
-  </div>
- `).join(""):'<p class="muted">لا توجد إعلانات حاليًا.</p>';
-}
-
-async function loadLessons(){
- const box=document.getElementById("lessonsList");
-
- const {data,error}=await db
-  .from("lessons")
-  .select("*")
-  .limit(100);
-
- if(error){
-  box.innerHTML='<p class="muted">تعذر تحميل الدروس. راجع صلاحيات الوصول.</p>';
-  return;
- }
-
- box.innerHTML=data.length?data.map(x=>`
-  <div class="item">
-   <div>
-    <strong>${escapeHTML(x.title || x.name || "درس")}</strong>
-    <p class="muted">${escapeHTML(x.description || "")}</p>
-   </div>
-   <div>
-    ${x.video_url?`<button onclick="openLink('${safeURL(x.video_url)}')">الفيديو</button>`:""}
-    ${x.file_url?`<button onclick="openLink('${safeURL(x.file_url)}')">الملف</button>`:""}
-   </div>
-  </div>
- `).join(""):'<p class="muted">لا توجد دروس متاحة.</p>';
-}
-
-async function loadExams(){
- const box=document.getElementById("examsList");
-
- const {data,error}=await db.from("exams").select("*").limit(50);
-
- if(error){
-  box.innerHTML='<p class="muted">تعذر تحميل الامتحانات.</p>';
-  return;
- }
-
- box.innerHTML=data.length?data.map(x=>`
-  <div class="item">
-   <strong>${escapeHTML(x.title || x.name || "امتحان")}</strong>
-   <span class="muted">متاح</span>
-  </div>
- `).join(""):'<p class="muted">لا توجد امتحانات متاحة حاليًا.</p>';
-}
-
-async function loadLeaderboard(){
- const box=document.getElementById("leaderboard");
-
- const {data,error}=await db.from("top_10_students").select("*").limit(10);
-
- if(error){
-  box.textContent="تعذر تحميل المتصدرين.";
-  return;
- }
-
- box.innerHTML=data.map((x,i)=>`
-  <div class="item">
-   <strong>${i+1}. ${escapeHTML(x.full_name || "طالب")}</strong>
-   <span>${Number(x.total_score)||0} نقطة</span>
-  </div>
- `).join("");
-}
-
-async function loadNotifications(){
- const box=document.getElementById("notificationsList");
-
- const {data,error}=await db
-  .from("notifications")
-  .select("*")
-  .order("created_at",{ascending:false})
-  .limit(30);
-
- if(error){
-  box.textContent="تعذر تحميل الإشعارات.";
-  return;
- }
-
- box.innerHTML=data.length?data.map(x=>`
-  <div class="item">
-   <div>
-    <strong>${escapeHTML(x.title || "إشعار")}</strong>
-    <p class="muted">${escapeHTML(x.message || x.content || "")}</p>
-   </div>
-  </div>
- `).join(""):'<p class="muted">لا توجد إشعارات.</p>';
-}
-
-function renderProfile(){
- document.getElementById("profileInfo").innerHTML=`
-  <div class="item"><strong>الاسم</strong><span>${escapeHTML(profile.full_name||"")}</span></div>
-  <div class="item"><strong>الصف الدراسي</strong><span>${escapeHTML(profile.grade||"")}</span></div>
-  <div class="item"><strong>النبذة</strong><span>${escapeHTML(profile.bio||"لا توجد نبذة")}</span></div>
-  <div class="item"><strong>النقاط</strong><span>${Number(profile.points)||0}</span></div>
- `;
-}
-
-function openLink(url){
- window.open(url,"_blank","noopener,noreferrer");
-}
-
-function safeURL(value){
- try{
-  const url=new URL(value);
-  if(url.protocol!=="https:" && url.protocol!=="http:")return "#";
-  return url.href;
- }catch{return "#";}
-}
-
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
 db.auth.getSession().then(({data})=>{
- if(data.session)startApp(data.session.user);
-});
-
-db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_OUT"){
-  currentUser=null;
-  profile=null;
-  document.getElementById("app").style.display="none";
-  document.getElementById("loginScreen").style.display="flex";
- }
+ if(data.session)initialize(data.session.user);
 });
 </script>
-
 </body>
 </html>
