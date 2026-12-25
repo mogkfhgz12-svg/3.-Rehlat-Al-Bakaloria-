@@ -2387,9 +2387,166 @@ async function refreshProgress(){
 function showProfile(){
   if(!currentUser)return;
   showPage("profilePage");
-}
 
-restoreSession();
-</script>
-</body>
-</html>
+  restoreSession();
+
+// ===== إضافات المجتمع والبروفايل والأوائل =====
+(function () {
+  function initRB() {
+    if (typeof db === "undefined") return setTimeout(initRB, 500);
+
+    let me = null, prof = null, friendId = null, lastSent = 0;
+    const el = (tag, css, txt) => {
+      const d = document.createElement(tag);
+      if (css) d.style.cssText = css;
+      if (txt) d.textContent = txt;
+      return d;
+    };
+
+    // 1. الأزرار العائمة
+    const fab = el("div", "position:fixed;bottom:20px;left:20px;z-index:99999;display:flex;flex-direction:column;gap:10px;font-family:Cairo,sans-serif;");
+    const bTop = el("button", "background:linear-gradient(135deg,#d97706,#f5cf79);color:#08091b;border:none;border-radius:50px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.4);", "🏆 أوائل المنصة");
+    const bChat = el("button", "background:linear-gradient(135deg,#7c3aed,#a78bfa);color:#fff;border:none;border-radius:50px;padding:12px 18px;font-weight:700;cursor:pointer;box-shadow:0 6px 20px rgba(124,58,237,.5);", "💬 جروب الطلاب");
+    fab.append(bTop, bChat);
+    document.body.appendChild(fab);
+
+    // 2. النافذة الرئيسية
+    const bg = el("div", "position:fixed;inset:0;background:rgba(8,9,27,.9);backdrop-filter:blur(8px);z-index:100000;display:none;justify-content:center;align-items:center;padding:15px;font-family:Cairo,sans-serif;color:#f5f3ff;direction:rtl;");
+    const box = el("div", "background:#11132b;border:1px solid rgba(167,139,250,.35);border-radius:20px;width:100%;max-width:620px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;");
+    const top = el("div", "background:#191b3b;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;");
+    const close = el("button", "background:none;border:none;color:#ff7777;font-size:20px;cursor:pointer;", "✖");
+    close.onclick = () => bg.style.display = "none";
+    top.append(el("strong", "color:#f5cf79;", "✨ مجتمع رحلة البكالوريا"), close);
+
+    const nav = el("div", "display:flex;gap:6px;padding:10px;background:#0d0f24;overflow-x:auto;");
+    const body = el("div", "padding:15px;overflow-y:auto;flex:1;");
+    box.append(top, nav, body);
+    bg.appendChild(box);
+    document.body.appendChild(bg);
+
+    const tabs = [
+      { id: "chat", name: "💬 جروب المالك" },
+      { id: "friends", name: "🤝 الأصدقاء" },
+      { id: "top10", name: "🏆 أوائل الـ 10" },
+      { id: "quiz", name: "🧩 اصنع امتحانك" },
+      { id: "prof", name: "👤 صورتي" },
+      { id: "admin", name: "🛡️ الإدارة", staff: true }
+    ];
+
+    async function sync() {
+      const a = await db.auth.getUser();
+      me = (a.data && a.data.user) || (typeof currentUser !== "undefined" ? currentUser : null);
+      if (!me) return false;
+      const p = await db.from("profiles").select("*").eq("id", me.id).maybeSingle();
+      prof = p.data;
+      const s = await db.from("platform_settings").select("*").eq("id", 1).maybeSingle();
+      if (s.data && s.data.maintenance_mode && prof && prof.role === "student") {
+        document.body.innerHTML = "<div style='height:100vh;display:flex;justify-content:center;align-items:center;background:#08091b;color:#f5cf79;font-family:Cairo,sans-serif;'><h1>🛠️ المنصة تحت التحديث الآن</h1></div>";
+        return false;
+      }
+      const today = new Date().toISOString().split("T")[0];
+      const last = prof && prof.last_seen ? prof.last_seen.split("T")[0] : "";
+      const upd = { last_seen: new Date().toISOString() };
+      if (last !== today) { upd.points = ((prof && prof.points) || 0) + 10; upd.streak_days = ((prof && prof.streak_days) || 0) + 1; }
+      await db.from("profiles").update(upd).eq("id", me.id);
+      return true;
+    }
+
+    async function open(tabId) {
+      if (!(await sync())) return alert("يرجى تسجيل الدخول أولاً!");
+      nav.innerHTML = "";
+      tabs.forEach(t => {
+        if (t.staff && (!prof || (prof.role !== "owner" && prof.role !== "admin"))) return;
+        const b = el("button", "background:" + (t.id === tabId ? "#7c3aed" : "#191b3b") + ";color:#fff;border:none;padding:7px 12px;border-radius:10px;cursor:pointer;font-family:Cairo,sans-serif;white-space:nowrap;", t.name);
+        b.onclick = () => open(t.id);
+        nav.appendChild(b);
+      });
+      bg.style.display = "flex";
+      body.innerHTML = "";
+      if (tabId === "chat") renderChat();
+      if (tabId === "friends") renderFriends();
+      if (tabId === "top10") renderTop10();
+      if (tabId === "quiz") renderQuiz();
+      if (tabId === "prof") renderProf();
+      if (tabId === "admin") renderAdmin();
+    }
+
+    bTop.onclick = () => open("top10");
+    bChat.onclick = () => { friendId = null; open("chat"); };
+
+    async function renderChat() {
+      body.appendChild(el("div", "font-size:12px;color:#f5cf79;margin-bottom:8px;", friendId ? "💬 محادثة خاصة" : "📢 جروب المالك الرسمي (يُمسح يومياً 4 فجراً)"));
+      const list = el("div", "max-height:310px;overflow-y:auto;margin-bottom:10px;", "جاري التحميل...");
+      const row = el("div", "display:flex;gap:8px;");
+      const inp = el("input", "flex:1;background:#08091b;border:1px solid #7c3aed;color:#fff;padding:9px;border-radius:10px;font-family:Cairo,sans-serif;");
+      inp.maxLength = 250; inp.placeholder = "اكتب رسالتك...";
+      const btn = el("button", "background:#7c3aed;color:#fff;border:none;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:700;", "إرسال");
+      row.append(inp, btn);
+      body.append(list, row);
+
+      async function loadMsgs() {
+        let q = db.from("rb_community_messages").select("*, sender:profiles!sender_id(full_name,avatar_url,role)").order("is_pinned", { ascending: false }).order("created_at", { ascending: true }).limit(50);
+        q = friendId ? q.or("and(sender_id.eq." + me.id + ",recipient_id.eq." + friendId + "),and(sender_id.eq." + friendId + ",recipient_id.eq." + me.id + ")") : q.is("recipient_id", null).eq("room_key", "owner_main_group");
+        const r = await q;
+        list.innerHTML = "";
+        (r.data || []).forEach(m => {
+          const sName = (m.sender && m.sender.full_name) || "طالب";
+          const sRole = (m.sender && m.sender.role) || "student";
+          const card = el("div", "background:#191b3b;padding:10px;border-radius:12px;margin-bottom:8px;border-right:3px solid " + (sRole !== "student" ? "#f5cf79" : "#7c3aed"));
+          const head = el("div", "display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;");
+          head.appendChild(el("strong", "color:#a78bfa;", sName + (sRole === "owner" ? " 👑" : sRole === "admin" ? " 🛡️" : "") + (m.is_pinned ? " 📌" : "")));
+          if ((prof && prof.role !== "student") || m.sender_id === me.id) {
+            const del = el("button", "background:none;border:none;cursor:pointer;", "🗑️");
+            del.onclick = async () => { await db.from("rb_community_messages").delete().eq("id", m.id); loadMsgs(); };
+            head.appendChild(del);
+          }
+          const rBar = el("div", "margin-top:6px;display:flex;gap:5px;");
+          const reacts = m.reactions || {};
+          ["❤️", "😂", "👍", "🔥"].forEach(em => {
+            const arr = reacts[em] || [];
+            const rb = el("button", "background:#08091b;border:1px solid #333;color:#fff;border-radius:12px;padding:2px 7px;font-size:11px;cursor:pointer;", em + " " + (arr.length || ""));
+            rb.onclick = async () => {
+              const idx = arr.indexOf(me.id);
+              if (idx > -1) arr.splice(idx, 1); else arr.push(me.id);
+              reacts[em] = arr;
+              await db.from("rb_community_messages").update({ reactions: reacts }).eq("id", m.id);
+              loadMsgs();
+            };
+            rBar.appendChild(rb);
+          });
+          card.append(head, el("div", "font-size:14px;", m.content), rBar);
+          list.appendChild(card);
+        });
+        list.scrollTop = list.scrollHeight;
+      }
+
+      btn.onclick = async () => {
+        const txt = inp.value.trim();
+        if (!txt) return;
+        if (prof && prof.role === "student" && Date.now() - lastSent < 5000) return alert("⏳ انتظر 5 ثوانٍ");
+        const ins = await db.from("rb_community_messages").insert({ sender_id: me.id, content: txt, room_key: friendId ? "private" : "owner_main_group", recipient_id: friendId || null });
+        if (ins.error) return alert(ins.error.message);
+        lastSent = Date.now(); inp.value = ""; loadMsgs();
+      };
+      loadMsgs();
+    }
+
+    async function renderFriends() {
+      const inp = el("input", "width:100%;background:#08091b;border:1px solid #7c3aed;color:#fff;padding:9px;border-radius:10px;margin-bottom:8px;box-sizing:border-box;");
+      inp.placeholder = "ابحث باسم زميلك لإرسال طلب صداقة...";
+      const resBox = el("div", "margin-bottom:12px;");
+      inp.oninput = async () => {
+        if (inp.value.length < 2) return resBox.innerHTML = "";
+        const r = await db.from("profiles").select("id,full_name").ilike("full_name", "%" + inp.value + "%").neq("id", me.id).limit(5);
+        resBox.innerHTML = "";
+        (r.data || []).forEach(u => {
+          const row = el("div", "display:flex;justify-content:space-between;padding:6px;background:#191b3b;border-radius:8px;margin-bottom:4px;");
+          const add = el("button", "background:#7c3aed;color:#fff;border:none;padding:4px 10px;border-radius:8px;cursor:pointer;", "➕ طلب صداقة");
+          add.onclick = async () => { const e = await db.from("friendships").insert({ requester_id: me.id, addressee_id: u.id }); alert(e.error ? "موجود مسبقاً" : "✅ تم الإرسال"); };
+          row.append(el("span", "", u.full_name), add);
+          resBox.appendChild(row);
+        });
+      };
+      const fList = el("div", "", "جاري تحميل الأصدقاء...");
+      body.append(inp, resBox, fList);
+      const fr = await db.from("friendships").select("*, req:profiles!requester_id(id,full_name), add:profiles!addressee_id(id,full_name)").or("requester_id.eq." + me.id + ",addressee_id.eq." + me.id);
