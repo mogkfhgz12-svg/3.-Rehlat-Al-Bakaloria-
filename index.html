@@ -1,835 +1,373 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#091522">
-<title>رحلة البكالوريا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>رحلة البكالوريا | منصة التعليم</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{
- --bg:#091522;
- --panel:#112438;
- --panel2:#172F43;
- --green:#00D6A0;
- --green2:#00A879;
- --gold:#E5C477;
- --white:#F4F8FA;
- --muted:#9EB0BE;
- --border:#254457;
- --red:#E65D6B;
+:root {
+  --bg:#070d18;
+  --panel:#101a2b;
+  --panel2:#142238;
+  --border:#23344b;
+  --text:#f2f6ff;
+  --muted:#91a2ba;
+  --cyan:#35d9f5;
+  --blue:#587cff;
+  --purple:#a477ff;
+  --gold:#f4c66b;
+  --green:#36d6a0;
 }
 *{box-sizing:border-box}
-body{
- margin:0;background:var(--bg);color:var(--white);
- font-family:Arial,Tahoma,sans-serif;padding-bottom:90px
-}
-button,input,textarea,select{font:inherit}
-button{
- border:0;border-radius:13px;padding:13px 18px;
- background:linear-gradient(120deg,var(--green2),var(--green));
- color:#05271D;font-weight:bold;cursor:pointer;
- transition:.2s
-}
-button:hover{transform:translateY(-2px);box-shadow:0 6px 20px #00D6A044}
-button.secondary{background:#203B50;color:white;border:1px solid var(--border)}
-button.danger{background:#A93449;color:white}
-input,textarea,select{
- width:100%;padding:14px;margin:7px 0 14px;
- border:1px solid var(--border);border-radius:13px;
- background:#091A27;color:white;outline:none
-}
-input:focus,textarea:focus,select:focus{border-color:var(--green)}
-textarea{min-height:90px;resize:vertical}
-label{color:#C8D8DF;font-size:14px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Cairo',sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
 .hidden{display:none!important}
-.auth{
- min-height:100vh;display:flex;align-items:center;
- justify-content:center;padding:18px;
- background:radial-gradient(circle at top,#164A3C,#091522 65%)
+.app{min-height:100vh}
+.topbar{height:75px;display:flex;align-items:center;justify-content:space-between;padding:0 25px;background:#0b1422;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:900}
+.logo{width:43px;height:43px;border-radius:14px;background:linear-gradient(135deg,#28d7ed,#586dff);display:grid;place-items:center;color:#06101c;font-size:24px}
+.brand span{color:var(--cyan)}
+.top-actions{display:flex;align-items:center;gap:10px}
+.icon-btn{border:1px solid var(--border);background:var(--panel);color:white;border-radius:12px;width:42px;height:42px;font-size:18px}
+.profile-mini{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}
+.avatar{width:37px;height:37px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:grid;place-items:center;font-weight:900;color:white}
+.layout{display:grid;grid-template-columns:245px minmax(0,1fr);min-height:calc(100vh - 75px)}
+.sidebar{background:#0b1422;border-left:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;gap:7px}
+.side-label{font-size:11px;color:#61748d;padding:12px 12px 5px}
+.nav{border:0;background:transparent;color:#aebbd0;text-align:right;padding:12px 14px;border-radius:12px;display:flex;align-items:center;gap:12px;width:100%;font-weight:700}
+.nav:hover,.nav.active{background:linear-gradient(100deg,#18344c,#14243d);color:var(--cyan)}
+.nav .ico{font-size:19px;width:24px;text-align:center}
+.sidebar-bottom{margin-top:auto}
+.main{padding:27px;min-width:0;max-width:1500px;width:100%;margin:auto}
+.welcome{background:linear-gradient(115deg,#142d4a,#172345 60%,#29204b);border:1px solid #294667;border-radius:22px;padding:28px;position:relative;overflow:hidden}
+.welcome:after{content:"🎓";position:absolute;left:35px;top:10px;font-size:100px;opacity:.12}
+.welcome h1{font-size:27px;margin:0 0 7px;font-weight:900}
+.welcome p{color:#b6c7df;margin:0}
+.welcome strong{color:var(--cyan)}
+.section-title{font-size:19px;font-weight:900;margin:27px 0 15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:19px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:18px;min-width:0}
+.stat-icon{font-size:23px}
+.stat-number{font-size:25px;font-weight:900;margin-top:8px}
+.stat-label{font-size:12px;color:var(--muted)}
+.subjects{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.subject{min-height:155px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}
+.subject:hover{transform:translateY(-3px);border-color:var(--cyan)}
+.subject .subject-icon{font-size:30px}
+.subject h3{margin:10px 0 3px;font-size:16px}
+.subject p{margin:0;color:var(--muted);font-size:12px}
+.subject small{display:inline-block;color:var(--cyan);margin-top:13px}
+.columns{display:grid;grid-template-columns:1.3fr 1fr;gap:15px}
+.progress-track{height:9px;border-radius:20px;background:#24334a;overflow:hidden;margin:14px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--purple));border-radius:20px}
+.item-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px}
+.item-row:last-child{border:0}
+.item-row small{color:var(--muted)}
+.pill{font-size:11px;padding:5px 10px;border-radius:20px;background:#18394a;color:var(--cyan)}
+.page{display:none}
+.page.active{display:block}
+.page-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:20px}
+.page-head h2{margin:0;font-size:23px}
+.btn{border:0;border-radius:11px;padding:10px 17px;background:linear-gradient(110deg,#26c9e8,#527cff);color:#07111f;font-weight:900}
+.btn.secondary{background:#1a2a40;color:#dce9ff;border:1px solid var(--border)}
+.btn.danger{background:#6e2639;color:white}
+.field{width:100%;padding:12px 14px;border-radius:11px;border:1px solid var(--border);background:#0b1422;color:white;outline:none;margin:7px 0}
+.field:focus{border-color:var(--cyan)}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at top,#172e50,#070d18 65%)}
+.auth-card{width:min(430px,100%);background:var(--panel);border:1px solid var(--border);border-radius:22px;padding:28px}
+.auth-card .brand{justify-content:center;margin-bottom:12px}
+.auth-card h2{text-align:center;margin:12px 0 4px}
+.auth-card p{text-align:center;color:var(--muted);font-size:13px}
+.auth-card label{font-size:13px;color:#bdcce0}
+.auth-message{font-size:13px;color:var(--gold);min-height:22px}
+.full{width:100%;margin-top:10px}
+.lesson-card{margin-bottom:12px}
+.lesson-card h3{margin:0 0 5px}
+.lesson-card p{font-size:12px;color:var(--muted)}
+.lesson-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chat-placeholder{text-align:center;padding:35px;color:var(--muted)}
+.bottom-nav{display:none}
+.toast{position:fixed;bottom:25px;left:25px;background:#172b42;border:1px solid var(--cyan);border-radius:12px;padding:13px 18px;z-index:30;max-width:90%;box-shadow:0 8px 30px #0008}
+@media(max-width:950px){
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .subjects{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-.authbox{
- width:100%;max-width:470px;padding:30px;
- background:linear-gradient(145deg,#122C30,#102033);
- border:1px solid #216A55;border-radius:28px;
- box-shadow:0 20px 70px #0007
-}
-.brand{text-align:center;font-size:28px;font-weight:900;color:var(--green);margin-bottom:12px}
-.logo{color:var(--gold)}
-.authbox h2{text-align:center;margin:30px 0}
-.authbox button{width:100%;padding:17px;font-size:18px}
-.authbox a{color:var(--green);text-decoration:none}
-header{
- position:sticky;top:0;z-index:5;
- background:#0B1A28;border-bottom:1px solid var(--border);
- padding:15px 20px;display:flex;justify-content:space-between;
- align-items:center;gap:10px
-}
-header strong{font-size:21px;color:var(--green)}
-.layout{display:block}
-main{max-width:1150px;margin:auto;padding:20px}
-.card{
- background:linear-gradient(145deg,#142B3E,#102234);
- border:1px solid var(--border);border-radius:19px;
- padding:19px;margin-bottom:16px;
- box-shadow:0 7px 24px #0002
-}
-.card h3{color:var(--green)}
-h2{font-size:22px}
-.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
-.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.row>*{flex:1}
-.subject{cursor:pointer;border-top:3px solid var(--green);transition:.2s}
-.subject:hover{transform:translateY(-4px);border-color:var(--gold)}
-.badge{background:#403820;color:var(--gold);padding:6px 11px;border-radius:20px;font-size:12px}
-.progress{
- height:12px;background:#263B4C;border-radius:20px;overflow:hidden;margin:12px 0
-}
-.progress div{
- height:100%;width:0%;
- background:linear-gradient(90deg,#00A879,#00E6B0);
- border-radius:20px;transition:.4s
-}
-.stat{font-size:26px;color:var(--green);font-weight:bold}
-.bottom-nav{
- position:fixed;bottom:0;left:0;right:0;z-index:20;
- display:flex;justify-content:space-around;align-items:center;
- background:#102438F5;backdrop-filter:blur(15px);
- border-top:1px solid #315367;padding:9px 3px;
- box-shadow:0 -8px 30px #0005
-}
-.bottom-nav button{
- background:transparent;color:#AABBC7;border:0;
- padding:8px 5px;min-width:55px;font-size:11px;
- display:flex;flex-direction:column;align-items:center;gap:4px
-}
-.bottom-nav button span{font-size:21px}
-.bottom-nav button.active{color:var(--green);background:#174335;border-radius:13px}
-.pomo{
- text-align:center;padding:25px 12px
-}
-.timer{
- font-size:65px;font-weight:900;color:var(--green);
- direction:ltr;margin:20px 0
-}
-.timer-mode{color:var(--gold);font-weight:bold;font-size:18px}
-.task{
- display:flex;align-items:center;gap:10px;
- background:#172F42;padding:12px;border-radius:12px;margin:8px 0
-}
-.task input{width:20px;margin:0}
-.msg{padding:12px;border-radius:12px;background:#174236;margin:8px 0}
-.msg.mine{background:#1B3A53}
-.option{display:block;padding:12px;background:#1B3548;border-radius:10px;margin:8px 0}
-#notice{position:fixed;z-index:50;bottom:95px;left:12px;right:12px;text-align:center}
-#notice div{background:#174638;border:1px solid var(--green);padding:14px;border-radius:12px}
-@media(min-width:800px){
- main{padding:28px}
- .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(750px,95%);bottom:12px;border:1px solid var(--border);border-radius:20px}
- body{padding-bottom:110px}
+@media(max-width:650px){
+ .topbar{height:65px;padding:0 13px}
+ .brand{font-size:16px;gap:8px}
+ .logo{width:37px;height:37px}
+ .profile-mini .user-name{display:none}
+ .layout{display:block;padding-bottom:75px}
+ .sidebar{display:none}
+ .main{padding:15px}
+ .welcome{padding:21px}
+ .welcome h1{font-size:21px}
+ .welcome:after{font-size:70px;left:10px}
+ .stats{gap:9px}
+ .card{padding:14px}
+ .stat-number{font-size:21px}
+ .subjects{gap:9px}
+ .subject{min-height:140px}
+ .columns{grid-template-columns:1fr}
+ .page-head h2{font-size:19px}
+ .bottom-nav{display:flex;position:fixed;bottom:0;right:0;left:0;height:67px;background:#0b1422;border-top:1px solid var(--border);z-index:20;justify-content:space-around;align-items:center;padding-bottom:env(safe-area-inset-bottom)}
+ .bottom-nav button{border:0;background:none;color:#8295af;font-size:10px;display:flex;flex-direction:column;gap:3px;align-items:center}
+ .bottom-nav button span{font-size:19px}
+ .bottom-nav button.active{color:var(--cyan)}
 }
 </style>
 </head>
-
 <body>
 
-<section id="authScreen" class="auth">
- <div class="authbox">
-  <div class="brand"><span class="logo">✦</span> رحلة البكالوريا</div>
-  <p class="muted" style="text-align:center">مستقبلك يبدأ من هنا</p>
-
-  <div id="loginForm">
-   <h2>تسجيل الدخول</h2>
-   <label>البريد الإلكتروني</label>
-   <input id="loginEmail" type="email" placeholder="أدخل بريدك الإلكتروني">
-   <label>كلمة المرور</label>
-   <input id="loginPass" type="password" placeholder="كلمة المرور">
-   <button onclick="login()">دخول المنصة</button>
-   <p style="text-align:center"><a href="#" onclick="resetPassword()">نسيت كلمة المرور؟</a></p>
-   <p style="text-align:center">ليس لديك حساب؟ <a href="#" onclick="showSignup()">إنشاء حساب جديد</a></p>
-  </div>
-
-  <div id="signupForm" class="hidden">
-   <h2>إنشاء حساب جديد</h2>
-   <label>الاسم الكامل</label>
-   <input id="regName" placeholder="اسمك بالكامل">
-   <label>اسم المستخدم</label>
-   <input id="regUsername" placeholder="اسم المستخدم">
-   <label>البريد الإلكتروني</label>
-   <input id="regEmail" type="email" placeholder="Gmail">
-   <label>كلمة المرور</label>
-   <input id="regPass" type="password" placeholder="6 أحرف على الأقل">
-   <button onclick="signup()">إنشاء الحساب</button>
-   <p style="text-align:center">لديك حساب؟ <a href="#" onclick="showLogin()">تسجيل الدخول</a></p>
-  </div>
+<!-- تسجيل الدخول -->
+<div id="authScreen" class="auth-screen">
+ <div class="auth-card">
+  <div class="brand"><div class="logo">🎓</div><div>رحلة <span>البكالوريا</span></div></div>
+  <h2 id="authTitle">مرحباً بعودتك</h2>
+  <p>سجل دخولك لمواصلة رحلتك نحو التفوق</p>
+  <label>البريد الإلكتروني</label>
+  <input id="email" class="field" type="email" placeholder="example@email.com">
+  <label>كلمة المرور</label>
+  <input id="password" class="field" type="password" placeholder="كلمة المرور">
+  <button id="loginBtn" class="btn full" onclick="login()">تسجيل الدخول</button>
+  <button id="signupBtn" class="btn secondary full" onclick="signup()">إنشاء حساب طالب</button>
+  <div id="authMessage" class="auth-message"></div>
  </div>
-</section>
-
-<div id="app" class="hidden">
-
-<header>
- <strong><span class="logo">✦</span> رحلة البكالوريا</strong>
- <div class="row" style="flex:0">
-  <span id="userName">طالب</span>
-  <button class="secondary" onclick="logout()">خروج</button>
- </div>
-</header>
-
-<main>
-
-<!-- الرئيسية -->
-<section id="home" class="view">
- <div class="card">
-  <span class="badge">تانية بكالوريا 2027</span>
-  <h2>أهلاً بك في رحلتك التعليمية ✨</h2>
-  <p class="muted">كل يوم خطوة جديدة نحو التفوق.</p>
-  <div class="grid">
-   <div><div class="stat" id="todayMinutes">0</div><p class="muted">دقيقة مذاكرة اليوم</p></div>
-   <div><div class="stat" id="todaySessions">0</div><p class="muted">جلسات مكتملة</p></div>
-   <div><div class="stat" id="taskCount">0%</div><p class="muted">إنجاز المهام</p></div>
-  </div>
-  <h3>إنجازك اليومي</h3>
-  <div class="progress"><div id="dailyProgress"></div></div>
-  <p class="muted" id="progressText">ابدأ أول جلسة مذاكرة اليوم!</p>
- </div>
-
- <div class="grid">
-  <div class="card subject" onclick="page('subjects')">
-   <h3>📚 المواد الدراسية</h3><p class="muted">تابع دروسك الأربعة</p>
-  </div>
-  <div class="card subject" onclick="page('pomodoro')">
-   <h3>⏱️ مؤقت المذاكرة</h3><p class="muted">25 دقيقة تركيز + 5 راحة</p>
-  </div>
-  <div class="card subject" onclick="page('tasks')">
-   <h3>✅ مهام اليوم</h3><p class="muted">خطط لإنجاز يومك</p>
-  </div>
-  <div class="card subject" onclick="page('exams')">
-   <h3>📝 الامتحانات</h3><p class="muted">اختبر مستواك</p>
-  </div>
- </div>
-
- <div class="card">
-  <h3>📢 إعلانات المنصة</h3>
-  <div id="announcements">جاري تحميل الإعلانات...</div>
- </div>
-</section>
-
-<!-- المواد -->
-<section id="subjects" class="view hidden">
- <h2>📚 المواد الدراسية</h2>
- <div class="grid" id="subjectList"></div>
-</section>
-
-<!-- الدروس -->
-<section id="lessons" class="view hidden">
- <h2>📖 الدروس</h2>
- <select id="lessonSubject" onchange="loadLessons()">
-  <option value="">اختر المادة</option>
- </select>
- <div id="lessonList"></div>
-</section>
-
-<!-- بومودورو -->
-<section id="pomodoro" class="view hidden">
- <div class="card pomo">
-  <span class="badge">نظام بومودورو</span>
-  <h2>⏱️ وقت التركيز</h2>
-  <div class="timer-mode" id="timerMode">وقت المذاكرة</div>
-  <div class="timer" id="timerDisplay">25:00</div>
-  <p class="muted" id="timerHint">ركز لمدة 25 دقيقة ثم خذ راحة 5 دقائق.</p>
-  <div class="row">
-   <button onclick="startTimer()">▶ ابدأ</button>
-   <button class="secondary" onclick="pauseTimer()">⏸ إيقاف مؤقت</button>
-   <button class="danger" onclick="resetTimer()">↻ إعادة</button>
-  </div>
-  <div class="grid" style="margin-top:20px">
-   <div class="card"><div class="stat" id="pomoMinutes">0</div><p class="muted">دقيقة اليوم</p></div>
-   <div class="card"><div class="stat" id="pomoSessions">0</div><p class="muted">جلسة مكتملة</p></div>
-  </div>
- </div>
-</section>
-
-<!-- المهام -->
-<section id="tasks" class="view hidden">
- <h2>✅ مهام المذاكرة</h2>
- <div class="card">
-  <h3>أضف مهمة جديدة</h3>
-  <input id="taskInput" placeholder="مثلاً: مذاكرة درس الحركة">
-  <button onclick="addTask()">إضافة المهمة</button>
- </div>
- <div class="card">
-  <h3>مهام اليوم</h3>
-  <div class="progress"><div id="taskProgress"></div></div>
-  <div id="taskList"></div>
- </div>
-</section>
-
-<!-- الامتحانات -->
-<section id="exams" class="view hidden">
- <h2>📝 الامتحانات الإلكترونية</h2>
- <div class="card">
-  <select id="examSubject"></select>
-  <button onclick="startExam()">ابدأ الامتحان</button>
- </div>
- <div id="examArea"></div>
-</section>
-
-<!-- النتائج -->
-<section id="results" class="view hidden">
- <h2>📊 نتائجي</h2>
- <div id="resultsList"></div>
-</section>
-
-<!-- لوحة الشرف -->
-<section id="leaderboard" class="view hidden">
- <h2>🏆 لوحة الشرف</h2>
- <div id="leaderList"></div>
-</section>
-
-<!-- المجتمع -->
-<section id="community" class="view hidden">
- <h2>💬 المجتمع الدراسي</h2>
- <div class="card">
-  <select id="room">
-   <option value="general">الجروب الرسمي</option>
-  </select>
-  <div id="chatMessages" style="max-height:350px;overflow:auto"></div>
-  <textarea id="chatText" placeholder="اكتب رسالتك..."></textarea>
-  <button onclick="sendMessage()">إرسال الرسالة</button>
- </div>
-</section>
-
-<!-- الأصدقاء -->
-<section id="friends" class="view hidden">
- <h2>👥 الأصدقاء</h2>
- <div class="card">
-  <input id="friendId" placeholder="معرّف الطالب UUID">
-  <button onclick="addFriend()">إرسال طلب صداقة</button>
- </div>
- <div class="card">
-  <h3>طلبات الصداقة</h3>
-  <div id="friendList"></div>
- </div>
-</section>
-
-<!-- الملف الشخصي -->
-<section id="profile" class="view hidden">
- <h2>👤 ملفي الشخصي</h2>
- <div class="card">
-  <label>الاسم</label>
-  <input id="profileName">
-  <label>النبذة</label>
-  <textarea id="profileBio"></textarea>
-  <label>رابط الصورة الشخصية</label>
-  <input id="profileAvatar">
-  <button onclick="saveProfile()">حفظ التعديلات</button>
-  <p class="muted" id="profileId"></p>
- </div>
-</section>
-
-<!-- الإدارة -->
-<section id="admin" class="view hidden">
- <h2>⚙️ لوحة الإدارة</h2>
- <div class="card">
-  <p id="adminStatus">جاري التحقق من الصلاحيات...</p>
- </div>
- <div id="adminTools" class="hidden">
-  <div class="card">
-   <h3>إعدادات المنصة</h3>
-   <button onclick="toggleSetting('maintenance_mode')">تغيير وضع الصيانة</button>
-   <button class="secondary" onclick="toggleSetting('chat_locked')">قفل / فتح الشات</button>
-  </div>
-  <div class="card">
-   <h3>إضافة إعلان</h3>
-   <input id="announcementTitle" placeholder="عنوان الإعلان">
-   <textarea id="announcementBody" placeholder="محتوى الإعلان"></textarea>
-   <button onclick="addAnnouncement()">نشر الإعلان</button>
-  </div>
- </div>
-</section>
-
-</main>
-
-<!-- شريط التنقل السفلي -->
-<nav class="bottom-nav">
- <button class="active" onclick="page('home',this)"><span>🏠</span>الرئيسية</button>
- <button onclick="page('subjects',this)"><span>📚</span>المواد</button>
- <button onclick="page('pomodoro',this)"><span>⏱️</span>المذاكرة</button>
- <button onclick="page('tasks',this)"><span>✅</span>المهام</button>
- <button onclick="page('profile',this)"><span>👤</span>حسابي</button>
-</nav>
-
 </div>
 
-<div id="notice"></div>
+<!-- المنصة -->
+<div id="app" class="app hidden">
+ <header class="topbar">
+  <div class="brand"><div class="logo">🎓</div><div>رحلة <span>البكالوريا</span></div></div>
+  <div class="top-actions">
+   <button class="icon-btn" onclick="showPage('notifications')">🔔</button>
+   <button class="icon-btn" onclick="showPage('chat')">💬</button>
+   <div class="profile-mini"><div class="avatar" id="avatar">ط</div><span class="user-name" id="userName">طالب</span></div>
+  </div>
+ </header>
+ <div class="layout">
+  <aside class="sidebar">
+   <div class="side-label">القائمة الرئيسية</div>
+   <button class="nav active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span> الرئيسية</button>
+   <button class="nav" data-page="subjects" onclick="showPage('subjects')"><span class="ico">📚</span> المواد الدراسية</button>
+   <button class="nav" data-page="exams" onclick="showPage('exams')"><span class="ico">📝</span> الامتحانات</button>
+   <button class="nav" data-page="mistakes" onclick="showPage('mistakes')"><span class="ico">🎯</span> بنك أخطائي</button>
+   <button class="nav" data-page="chat" onclick="showPage('chat')"><span class="ico">💬</span> المجتمع والشات</button>
+   <button class="nav" data-page="leaderboard" onclick="showPage('leaderboard')"><span class="ico">🏆</span> أوائل الطلاب</button>
+   <button class="nav" data-page="profile" onclick="showPage('profile')"><span class="ico">👤</span> ملفي الشخصي</button>
+   <div class="sidebar-bottom">
+    <button class="nav" onclick="logout()"><span class="ico">↪</span> تسجيل الخروج</button>
+   </div>
+  </aside>
+
+  <main class="main">
+   <section id="home" class="page active">
+    <div class="welcome">
+     <h1>أهلاً بيك في رحلة التفوق 🎓</h1>
+     <p>مرحباً <strong id="welcomeName">بطلنا</strong>، كل خطوة بتقربك من حلمك.</p>
+    </div>
+    <div class="stats">
+     <div class="card"><div class="stat-icon">📚</div><div class="stat-number" id="lessonsCount">0</div><div class="stat-label">الدروس المسجلة</div></div>
+     <div class="card"><div class="stat-icon">⏱️</div><div class="stat-number" id="studyTime">0</div><div class="stat-label">دقائق النشاط المسجلة</div></div>
+     <div class="card"><div class="stat-icon">📝</div><div class="stat-number" id="examsCount">0</div><div class="stat-label">الامتحانات</div></div>
+     <div class="card"><div class="stat-icon">⭐</div><div class="stat-number" id="points">0</div><div class="stat-label">نقاطك</div></div>
+    </div>
+    <h2 class="section-title">المواد الدراسية</h2>
+    <div class="subjects">
+     <div class="card subject" onclick="openSubject('arabic')"><div class="subject-icon">📘</div><h3>اللغة العربية</h3><p>شرح ومذكرات ومراجعات</p><small>استكشف المادة ←</small></div>
+     <div class="card subject" onclick="openSubject('english')"><div class="subject-icon">🌐</div><h3>اللغة الإنجليزية</h3><p>شرح ومذكرات ومراجعات</p><small>استكشف المادة ←</small></div>
+     <div class="card subject" onclick="openSubject('physics')"><div class="subject-icon">⚡</div><h3>الفيزياء</h3><p>شرح ومذكرات ومراجعات</p><small>استكشف المادة ←</small></div>
+     <div class="card subject" onclick="openSubject('history')"><div class="subject-icon">🏛️</div><h3>التاريخ الوطني</h3><p>شرح ومذكرات ومراجعات</p><small>استكشف المادة ←</small></div>
+    </div>
+    <div class="columns">
+     <div>
+      <h2 class="section-title">متابعة تقدمك</h2>
+      <div class="card"><div style="display:flex;justify-content:space-between"><b>إنجازك الدراسي</b><strong id="progressLabel">0%</strong></div><div class="progress-track"><div id="progressFill" class="progress-fill"></div></div><small style="color:var(--muted)">تابع دروسك باستمرار لتحقيق أهدافك.</small></div>
+     </div>
+     <div>
+      <h2 class="section-title">آخر التحديثات</h2>
+      <div class="card"><div class="item-row"><span>🔔 إشعارات المنصة</span><span class="pill">جديد</span></div><div class="item-row"><span>📚 تابع الدروس المضافة</span><small>باستمرار</small></div></div>
+     </div>
+    </div>
+   </section>
+
+   <section id="subjects" class="page">
+    <div class="page-head"><h2>المواد الدراسية</h2></div>
+    <div id="subjectList" class="subjects"></div>
+   </section>
+
+   <section id="lessons" class="page">
+    <div class="page-head"><h2 id="lessonTitle">الدروس</h2><button class="btn secondary" onclick="showPage('subjects')">رجوع</button></div>
+    <div id="lessonList"></div>
+   </section>
+
+   <section id="exams" class="page">
+    <div class="page-head"><h2>الامتحانات والتدريب</h2></div>
+    <div class="card"><div style="font-size:35px">📝</div><h3>امتحانات المنصة</h3><p style="color:var(--muted)">ستظهر هنا الامتحانات التي يضيفها المالك أو المشرفون المصرح لهم.</p></div>
+    <div id="examList"></div>
+   </section>
+
+   <section id="mistakes" class="page">
+    <div class="page-head"><h2>بنك أخطائي</h2></div>
+    <div class="card chat-placeholder">🎯<br>سيتم عرض الأسئلة التي أخطأت فيها بعد ربط نظام تصحيح الامتحانات.</div>
+   </section>
+
+   <section id="chat" class="page">
+    <div class="page-head"><h2>مجتمع رحلة البكالوريا</h2></div>
+    <div class="card chat-placeholder">💬<br><b>الجروب الرسمي</b><p>مساحة للتواصل والتعاون بين الطلاب.</p><small>واجهة الشات جاهزة، وتحتاج ربط جداول الرسائل وسياسات الصلاحيات.</small></div>
+   </section>
+
+   <section id="leaderboard" class="page">
+    <div class="page-head"><h2>🏆 أوائل الطلاب</h2></div>
+    <div class="card chat-placeholder">⭐<br>ستظهر قائمة أفضل 10 طلاب بعد ربط نظام النقاط والنتائج.</div>
+   </section>
+
+   <section id="notifications" class="page">
+    <div class="page-head"><h2>الإشعارات</h2></div>
+    <div class="card chat-placeholder">🔔<br>لا توجد إشعارات معروضة حاليًا.</div>
+   </section>
+
+   <section id="profile" class="page">
+    <div class="page-head"><h2>ملفي الشخصي</h2></div>
+    <div class="card">
+     <div class="avatar" id="profileAvatar" style="width:75px;height:75px;font-size:25px">ط</div>
+     <h3 id="profileName">طالب</h3>
+     <p id="profileEmail" style="color:var(--muted)"></p>
+     <label>الاسم الظاهر</label><input id="displayName" class="field" placeholder="اسمك">
+     <label>نبذة تعريفية</label><input id="bio" class="field" placeholder="اكتب نبذة عنك">
+     <button class="btn" onclick="saveProfile()">حفظ التعديلات</button>
+    </div>
+   </section>
+  </main>
+ </div>
+ <nav class="bottom-nav">
+  <button class="active" data-page="home" onclick="showPage('home')"><span>⌂</span>الرئيسية</button>
+  <button data-page="subjects" onclick="showPage('subjects')"><span>📚</span>المواد</button>
+  <button data-page="exams" onclick="showPage('exams')"><span>📝</span>الامتحانات</button>
+  <button data-page="chat" onclick="showPage('chat')"><span>💬</span>الشات</button>
+  <button data-page="profile" onclick="showPage('profile')"><span>👤</span>حسابي</button>
+ </nav>
+</div>
+<div id="toast" class="toast hidden"></div>
 
 <script>
-/* إعداد Supabase */
-const SUPABASE_URL="https://bqdmppzjzduinzmtbcni.supabase.co";
-const SUPABASE_KEY="sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+// إعدادات Supabase العامة
+const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
+const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const $=id=>document.getElementById(id);
+let currentUser = null;
+let currentProfile = null;
 
-let currentUser=null;
-let profile={};
-let subjects=[];
-let examQuestions=[];
-let examAnswers={};
+const subjects = [
+ {id:"arabic",name:"اللغة العربية",icon:"📘"},
+ {id:"english",name:"اللغة الإنجليزية",icon:"🌐"},
+ {id:"physics",name:"الفيزياء",icon:"⚡"},
+ {id:"history",name:"التاريخ الوطني",icon:"🏛️"}
+];
 
-/* أدوات عامة */
-function notify(message){
- $("notice").innerHTML="<div>"+escapeHTML(message)+"</div>";
- setTimeout(()=>$("notice").innerHTML="",3500);
+function toast(message){
+ const t=document.getElementById("toast");
+ t.textContent=message;t.classList.remove("hidden");
+ setTimeout(()=>t.classList.add("hidden"),3500);
 }
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-function showLogin(){
- $("loginForm").classList.remove("hidden");
- $("signupForm").classList.add("hidden");
-}
-function showSignup(){
- $("loginForm").classList.add("hidden");
- $("signupForm").classList.remove("hidden");
-}
-
-/* الحسابات */
-async function signup(){
- const name=$("regName").value.trim();
- const username=$("regUsername").value.trim();
- const email=$("regEmail").value.trim();
- const password=$("regPass").value;
-
- if(!name||!username||!email||password.length<6)
- return notify("أكمل البيانات وتأكد من كلمة المرور.");
-
- const {data,error}=await db.auth.signUp({
-  email,password,
-  options:{data:{full_name:name,username,grade:"تانية بكالوريا"}}
- });
- if(error)return notify(error.message);
- notify("تم إنشاء الحساب. راجع بريدك لتأكيده إذا طُلب ذلك.");
- if(data.session)await initialize(data.user);
- else showLogin();
+function authMessage(message){
+ document.getElementById("authMessage").textContent=message;
 }
 async function login(){
- const email=$("loginEmail").value.trim();
- const password=$("loginPass").value;
- if(!email||!password)return notify("اكتب البريد وكلمة المرور.");
- const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error)return notify(error.message);
- await initialize(data.user);
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return authMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+ const btn=document.getElementById("loginBtn");
+ btn.disabled=true;btn.textContent="جاري تسجيل الدخول...";
+ const {error}=await db.auth.signInWithPassword({email,password});
+ btn.disabled=false;btn.textContent="تسجيل الدخول";
+ if(error)return authMessage(error.message);
+ await loadSession();
 }
-async function resetPassword(){
- const email=$("loginEmail").value.trim();
- if(!email)return notify("اكتب بريدك الإلكتروني أولاً.");
- const {error}=await db.auth.resetPasswordForEmail(email);
- if(error)return notify(error.message);
- notify("تم إرسال طلب استعادة كلمة المرور.");
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email||!password)return authMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+ if(password.length<8)return authMessage("كلمة المرور يجب ألا تقل عن 8 أحرف.");
+ const {error}=await db.auth.signUp({email,password});
+ if(error)return authMessage(error.message);
+ authMessage("تم إرسال طلب إنشاء الحساب. راجع بريدك إذا كان تأكيد البريد مفعلاً.");
 }
 async function logout(){
  await db.auth.signOut();
- currentUser=null;
- $("app").classList.add("hidden");
- $("authScreen").classList.remove("hidden");
+ currentUser=null;currentProfile=null;
+ document.getElementById("app").classList.add("hidden");
+ document.getElementById("authScreen").classList.remove("hidden");
 }
-
-/* تشغيل المنصة */
-async function initialize(user){
- currentUser=user;
- $("authScreen").classList.add("hidden");
- $("app").classList.remove("hidden");
- await loadProfile();
- await loadSubjects();
- await loadAnnouncements();
- loadTasks();
- updateStudyStats();
- page("home");
+async function loadSession(){
+ const {data,error}=await db.auth.getSession();
+ if(error)return authMessage(error.message);
+ if(data.session){
+  currentUser=data.session.user;
+  await loadProfile();
+  document.getElementById("authScreen").classList.add("hidden");
+  document.getElementById("app").classList.remove("hidden");
+ }else{
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+ }
 }
-
-/* الملف الشخصي */
 async function loadProfile(){
- const {data,error}=await db.from("profiles")
- .select("*").eq("id",currentUser.id).maybeSingle();
-
- if(error){notify("تعذر تحميل الملف الشخصي: "+error.message);return}
- profile=data||{};
- $("userName").textContent=profile.full_name||currentUser.user_metadata?.full_name||"طالب";
- $("profileName").value=profile.full_name||"";
- $("profileBio").value=profile.bio||"";
- $("profileAvatar").value=profile.avatar_url||"";
- $("profileId").textContent="معرّف الحساب: "+currentUser.id;
- $("adminStatus").textContent="صلاحية الحساب: "+(profile.role||"student");
+ const email=currentUser.email||"";
+ const name=currentUser.user_metadata?.display_name||email.split("@")[0]||"طالب";
+ currentProfile={display_name:name,bio:currentUser.user_metadata?.bio||""};
+ document.getElementById("userName").textContent=name;
+ document.getElementById("welcomeName").textContent=name;
+ document.getElementById("avatar").textContent=name.charAt(0);
+ document.getElementById("profileAvatar").textContent=name.charAt(0);
+ document.getElementById("profileName").textContent=name;
+ document.getElementById("profileEmail").textContent=email;
+ document.getElementById("displayName").value=name;
+ document.getElementById("bio").value=currentProfile.bio;
 }
 async function saveProfile(){
- const {error}=await db.from("profiles").update({
-  full_name:$("profileName").value.trim(),
-  bio:$("profileBio").value.trim(),
-  avatar_url:$("profileAvatar").value.trim()
- }).eq("id",currentUser.id);
- if(error)return notify(error.message);
- notify("تم حفظ الملف الشخصي.");
+ const display_name=document.getElementById("displayName").value.trim();
+ const bio=document.getElementById("bio").value.trim();
+ if(!display_name)return toast("اكتب اسمك أولاً.");
+ const {error}=await db.auth.updateUser({data:{display_name,bio}});
+ if(error)return toast(error.message);
  await loadProfile();
+ toast("تم تحديث بيانات حسابك.");
 }
-
-/* المواد */
-async function loadSubjects(){
- const {data,error}=await db.from("subjects").select("*");
- if(error)return notify("تعذر تحميل المواد: "+error.message);
- subjects=data||[];
-
- $("subjectList").innerHTML=subjects.map(s=>`
- <div class="card subject" onclick="selectSubject('${s.id}')">
-  <h3>📘 ${escapeHTML(s.title)}</h3>
-  <p class="muted">اضغط لعرض الدروس والامتحانات</p>
- </div>`).join("")||'<div class="card">لا توجد مواد مضافة حاليًا.</div>';
-
- const options='<option value="">اختر المادة</option>'+
- subjects.map(s=>`<option value="${s.id}">${escapeHTML(s.title)}</option>`).join("");
- $("lessonSubject").innerHTML=options;
- $("examSubject").innerHTML=options;
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ const page=document.getElementById(id);
+ if(page)page.classList.add("active");
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ window.scrollTo({top:0,behavior:"smooth"});
 }
-function selectSubject(id){
- $("lessonSubject").value=id;
- $("examSubject").value=id;
- page("lessons");
- loadLessons();
+function openSubject(id){
+ const subject=subjects.find(s=>s.id===id);
+ document.getElementById("lessonTitle").textContent=subject.name;
+ document.getElementById("lessonList").innerHTML=
+ '<div class="card chat-placeholder">📚<br>لم يتم تحميل الدروس بعد.<p>ستظهر الدروس هنا بعد ربط جدول المحتوى الحالي في Supabase.</p></div>';
+ showPage("lessons");
 }
-async function loadLessons(){
- const id=$("lessonSubject").value;
- if(!id)return;
- $("lessonList").innerHTML="جاري التحميل...";
- const {data,error}=await db.from("lessons").select("*").eq("subject_id",id);
- if(error)return $("lessonList").textContent=error.message;
- $("lessonList").innerHTML=(data||[]).map(l=>`
- <div class="card">
-  <h3>${escapeHTML(l.title||l.name||"درس")}</h3>
-  <p>${escapeHTML(l.content||l.description||"")}</p>
-  ${l.file_url?`<a href="${escapeHTML(l.file_url)}" target="_blank">فتح ملف الدرس</a>`:""}
- </div>`).join("")||'<div class="card">لا توجد دروس بعد.</div>';
+function renderSubjects(){
+ document.getElementById("subjectList").innerHTML=subjects.map(s=>
+ `<div class="card subject" onclick="openSubject('${s.id}')">
+ <div class="subject-icon">${s.icon}</div><h3>${s.name}</h3>
+ <p>الدروس والمذكرات</p><small>استكشف المادة ←</small></div>`
+ ).join("");
 }
-
-/* الامتحانات */
-async function startExam(){
- const id=$("examSubject").value;
- if(!id)return notify("اختر المادة أولاً.");
- $("examArea").innerHTML="جاري تحميل الأسئلة...";
- const {data,error}=await db.from("questions").select("*").eq("subject_id",id);
- if(error)return $("examArea").textContent=error.message;
- if(!data?.length)return $("examArea").innerHTML='<div class="card">لا توجد أسئلة متاحة.</div>';
-
- examQuestions=data;
- examAnswers={};
- $("examArea").innerHTML=`
- <div class="card">
-  <h3>الامتحان</h3>
-  <div id="questionList"></div>
-  <button onclick="submitExam()">إنهاء الامتحان</button>
- </div>`;
-
- $("questionList").innerHTML=data.map((q,i)=>{
-  const opts=[["a",q.option_a],["b",q.option_b],["c",q.option_c],["d",q.option_d]].filter(x=>x[1]);
-  return `<div class="card">
-   <b>${i+1}. ${escapeHTML(q.question_text||q.content||q.question||"")}</b>
-   ${opts.map(o=>`
-    <label class="option">
-     <input type="radio" name="q${i}" value="${o[0]}"
-      onchange="examAnswers[${i}]='${o[0]}'" style="width:auto">
-     ${escapeHTML(o[1])}
-    </label>`).join("")}
-  </div>`;
- }).join("");
-}
-async function submitExam(){
- if(!examQuestions.length)return;
- let score=0;
- examQuestions.forEach((q,i)=>{
-  if(String(q.correct_answer||"").toLowerCase().trim()===String(examAnswers[i]||"").toLowerCase().trim())score++;
- });
- const {error}=await db.from("results").insert({
-  user_id:currentUser.id,
-  score,
-  total_score:examQuestions.length,
-  created_at:new Date().toISOString()
- });
- $("examArea").innerHTML=`
- <div class="card">
-  <h2>نتيجة الامتحان</h2>
-  <div class="stat">${score} / ${examQuestions.length}</div>
-  <p>تم تصحيح إجاباتك.</p>
- </div>`;
- if(error)notify("تعذر حفظ النتيجة: "+error.message);
- else notify("تم حفظ النتيجة بنجاح.");
- examQuestions=[];
-}
-
-/* النتائج */
-async function loadResults(){
- const {data,error}=await db.from("results").select("*")
- .eq("user_id",currentUser.id).order("created_at",{ascending:false});
- if(error)return $("resultsList").textContent=error.message;
- $("resultsList").innerHTML=(data||[]).map(r=>`
- <div class="card">
-  <h3>${escapeHTML(r.score)} / ${escapeHTML(r.total_score)}</h3>
-  <p class="muted">${escapeHTML(r.created_at||"")}</p>
- </div>`).join("")||'<div class="card">لا توجد نتائج بعد.</div>';
-}
-async function loadLeaderboard(){
- const {data,error}=await db.from("top_10_students").select("*");
- if(error)return $("leaderList").textContent=error.message;
- $("leaderList").innerHTML=(data||[]).map((s,i)=>`
- <div class="card">
-  <b>${i+1}. ${escapeHTML(s.full_name||"طالب")}</b>
-  <span class="badge">${escapeHTML(s.total_score??0)} نقطة</span>
- </div>`).join("")||'<div class="card">لا توجد بيانات.</div>';
-}
-
-/* الإعلانات */
-async function loadAnnouncements(){
- const {data,error}=await db.from("announcements").select("*")
- .order("created_at",{ascending:false}).limit(10);
- if(error)return $("announcements").textContent="لا توجد إعلانات متاحة.";
- $("announcements").innerHTML=(data||[]).map(a=>`
- <div class="msg">
-  <b>${escapeHTML(a.title||"إعلان")}</b>
-  <p>${escapeHTML(a.content||a.body||"")}</p>
- </div>`).join("")||"لا توجد إعلانات حاليًا.";
-}
-async function addAnnouncement(){
- const title=$("announcementTitle").value.trim();
- const content=$("announcementBody").value.trim();
- if(!title||!content)return notify("اكتب عنوان الإعلان والمحتوى.");
- const {error}=await db.from("announcements").insert({title,content});
- if(error)return notify(error.message);
- notify("تم نشر الإعلان.");
- loadAnnouncements();
-}
-
-/* الشات */
-async function loadChat(){
- const {data,error}=await db.from("rb_community_messages").select("*")
- .eq("room_key",$("room").value)
- .order("created_at",{ascending:true}).limit(100);
- if(error)return $("chatMessages").textContent=error.message;
- $("chatMessages").innerHTML=(data||[]).map(m=>`
- <div class="msg ${m.sender_id===currentUser.id?"mine":""}">
-  <small>${m.sender_id===currentUser.id?"أنت":"طالب"}</small>
-  <p>${escapeHTML(m.content)}</p>
- </div>`).join("");
- $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
-}
-async function sendMessage(){
- const content=$("chatText").value.trim();
- if(!content)return;
- const {data:setting}=await db.from("platform_settings")
- .select("chat_locked").limit(1).maybeSingle();
- if(setting?.chat_locked)return notify("الشات مغلق حاليًا.");
- const {error}=await db.from("rb_community_messages").insert({
-  sender_id:currentUser.id,
-  room_key:$("room").value,
-  recipient_id:null,
-  content
- });
- if(error)return notify(error.message);
- $("chatText").value="";
- loadChat();
-}
-
-/* الأصدقاء */
-async function addFriend(){
- const id=$("friendId").value.trim();
- if(!id)return notify("اكتب معرّف الطالب.");
- if(id===currentUser.id)return notify("لا يمكنك إضافة نفسك.");
- const {error}=await db.from("friendships").insert({
-  requester_id:currentUser.id,addressee_id:id,status:"pending"
- });
- if(error)return notify(error.message);
- notify("تم إرسال الطلب.");
- loadFriends();
-}
-async function loadFriends(){
- const {data,error}=await db.from("friendships").select("*")
- .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`);
- if(error)return $("friendList").textContent=error.message;
- $("friendList").innerHTML=(data||[]).map(f=>{
-  const incoming=f.addressee_id===currentUser.id;
-  return `<div class="card">
-   <p>الحالة: ${escapeHTML(f.status)}</p>
-   <p class="muted">${escapeHTML(incoming?f.requester_id:f.addressee_id)}</p>
-   ${incoming&&f.status==="pending"?`
-   <button onclick="friendAction('${f.id}','accepted')">قبول</button>
-   <button class="danger" onclick="friendAction('${f.id}','rejected')">رفض</button>`:""}
-  </div>`;
- }).join("")||"لا توجد طلبات.";
-}
-async function friendAction(id,status){
- const {error}=await db.from("friendships").update({status})
- .eq("id",id).eq("addressee_id",currentUser.id);
- if(error)return notify(error.message);
- loadFriends();
-}
-
-/* لوحة الإدارة */
-async function checkAdmin(){
- await loadProfile();
- const allowed=["owner","admin","moderator"].includes(profile?.role);
- $("adminTools").classList.toggle("hidden",!allowed);
- $("adminStatus").textContent=allowed?"تم التعرف على صلاحية الإدارة":"لا توجد صلاحية إدارية لهذا الحساب.";
-}
-async function toggleSetting(column){
- const {data,error}=await db.from("platform_settings").select("*").limit(1).maybeSingle();
- if(error||!data)return notify("تعذر تحميل الإعدادات.");
- const {error:updateError}=await db.from("platform_settings")
- .update({[column]:!data[column]}).eq("id",data.id);
- if(updateError)return notify(updateError.message);
- notify("تم تحديث الإعداد.");
-}
-
-/* مهام المذاكرة المحلية */
-function todayKey(){
- return new Date().toISOString().slice(0,10);
-}
-function getStudyData(){
- return JSON.parse(localStorage.getItem("study_"+todayKey())||'{"minutes":0,"sessions":0,"tasks":[]}');
-}
-function saveStudyData(data){
- localStorage.setItem("study_"+todayKey(),JSON.stringify(data));
-}
-function addTask(){
- const text=$("taskInput").value.trim();
- if(!text)return notify("اكتب المهمة أولاً.");
- const d=getStudyData();
- d.tasks.push({text,done:false});
- saveStudyData(d);
- $("taskInput").value="";
- loadTasks();
-}
-function loadTasks(){
- if(!currentUser)return;
- const d=getStudyData();
- const done=d.tasks.filter(t=>t.done).length;
- const percent=d.tasks.length?Math.round(done/d.tasks.length*100):0;
- $("taskList").innerHTML=d.tasks.map((t,i)=>`
- <div class="task">
-  <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${i})">
-  <span style="${t.done?'text-decoration:line-through;color:#8DA49E':''}">${escapeHTML(t.text)}</span>
-  <button class="danger" onclick="deleteTask(${i})">حذف</button>
- </div>`).join("")||'<p class="muted">لم تضف مهام اليوم بعد.</p>';
- $("taskProgress").style.width=percent+"%";
- $("taskCount").textContent=percent+"%";
-}
-function toggleTask(i){
- const d=getStudyData();
- d.tasks[i].done=!d.tasks[i].done;
- saveStudyData(d);
- loadTasks();
-}
-function deleteTask(i){
- const d=getStudyData();
- d.tasks.splice(i,1);
- saveStudyData(d);
- loadTasks();
-}
-function updateStudyStats(){
- const d=getStudyData();
- $("todayMinutes").textContent=d.minutes;
- $("todaySessions").textContent=d.sessions;
- $("pomoMinutes").textContent=d.minutes;
- $("pomoSessions").textContent=d.sessions;
- const percent=d.tasks.length?Math.round(d.tasks.filter(t=>t.done).length/d.tasks.length*100):0;
- $("dailyProgress").style.width=percent+"%";
- $("progressText").textContent=percent+"% من مهامك اليومية مكتمل";
-}
-
-/* مؤقت 25 دقيقة / 5 دقائق */
-let timerSeconds=25*60;
-let timerInterval=null;
-let timerMode="study";
-let timerRunning=false;
-
-function showTimer(){
- const m=Math.floor(timerSeconds/60);
- const s=timerSeconds%60;
- $("timerDisplay").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
- $("timerMode").textContent=timerMode==="study"?"📚 وقت المذاكرة":"☕ وقت الراحة";
- $("timerHint").textContent=timerMode==="study"?
- "ركز لمدة 25 دقيقة ثم خذ راحة 5 دقائق.":"استمتع براحة قصيرة ثم ارجع للمذاكرة.";
-}
-function startTimer(){
- if(timerRunning)return;
- timerRunning=true;
- timerInterval=setInterval(()=>{
-  timerSeconds--;
-  showTimer();
-  if(timerSeconds<=0){
-   clearInterval(timerInterval);
-   timerRunning=false;
-   if(timerMode==="study"){
-    const d=getStudyData();
-    d.minutes+=25;
-    d.sessions++;
-    saveStudyData(d);
-    timerMode="break";
-    timerSeconds=5*60;
-    notify("أحسنت! أكملت جلسة مذاكرة. حان وقت الراحة.");
-   }else{
-    timerMode="study";
-    timerSeconds=25*60;
-    notify("انتهت الراحة! حان وقت جلسة مذاكرة جديدة.");
-   }
-   updateStudyStats();
-   showTimer();
-  }
- },1000);
-}
-function pauseTimer(){
- clearInterval(timerInterval);
- timerRunning=false;
-}
-function resetTimer(){
- pauseTimer();
- timerMode="study";
- timerSeconds=25*60;
- showTimer();
-}
-
-/* التنقل */
-function page(name,button){
- document.querySelectorAll(".view").forEach(v=>v.classList.add("hidden"));
- $(name).classList.remove("hidden");
- document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- else{
-  const map={home:0,subjects:1,pomodoro:2,tasks:3,profile:4};
-  const b=document.querySelectorAll(".bottom-nav button")[map[name]??0];
-  if(b)b.classList.add("active");
- }
- if(name==="results")loadResults();
- if(name==="leaderboard")loadLeaderboard();
- if(name==="community")loadChat();
- if(name==="friends")loadFriends();
- if(name==="admin")checkAdmin();
- if(name==="tasks")loadTasks();
- if(name==="pomodoro")showTimer();
- if(name==="home"){updateStudyStats();loadTasks();}
-}
-
-/* الاستعادة التلقائية للجلسة */
 db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_OUT"){
-  $("app").classList.add("hidden");
-  $("authScreen").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
  }
 });
-(async()=>{
- const {data}=await db.auth.getSession();
- if(data.session)await initialize(data.session.user);
-})();
+renderSubjects();
+loadSession();
 </script>
 </body>
 </html>
