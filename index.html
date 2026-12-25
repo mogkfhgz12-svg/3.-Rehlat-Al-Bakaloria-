@@ -2389,6 +2389,835 @@ function showProfile(){
   showPage("profilePage");
 }
 
+
+<!-- =========================================
+     RIHLET EL BACCALAUREAT - FEATURES
+     Supabase Frontend Extension
+========================================= -->
+
+<style>
+#rb-app {
+  direction:rtl;
+  font-family:inherit;
+  color:inherit;
+  width:100%;
+  margin:20px auto;
+}
+#rb-app * {box-sizing:border-box}
+#rb-app .panel {
+  background:var(--card-bg, #fff);
+  color:inherit;
+  border:1px solid #8884;
+  border-radius:15px;
+  padding:16px;
+  margin-bottom:15px;
+}
+#rb-app button,#rb-app input,#rb-app textarea,#rb-app select {
+  font:inherit;
+  padding:11px;
+  border-radius:9px;
+  border:1px solid #8885;
+  max-width:100%;
+}
+#rb-app button {
+  cursor:pointer;
+  background:var(--button-bg,#2563eb);
+  color:var(--button-text,#fff);
+  margin:4px;
+}
+#rb-app input,#rb-app textarea,#rb-app select {
+  width:100%;
+  margin:5px 0;
+  background:transparent;
+  color:inherit;
+}
+#rb-app textarea {min-height:65px}
+#rb-app .row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+#rb-app .item {
+  border:1px solid #8884;
+  padding:12px;
+  border-radius:11px;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+#rb-app .avatar {
+  width:55px;height:55px;
+  object-fit:cover;border-radius:50%;
+}
+#rb-app .hidden {display:none!important}
+#rb-app .muted {opacity:.65}
+#rb-app .actions {display:flex;gap:5px;flex-wrap:wrap}
+#rb-app .status {padding:8px;border-radius:8px;background:#8882}
+#rb-app .question {padding:12px;border:1px solid #8884;border-radius:10px;margin:10px 0}
+#rb-app .question label {display:block;padding:7px;cursor:pointer}
+</style>
+
+<div id="rb-app">
+
+  <!-- PROFILE -->
+  <section class="panel">
+    <h3>👤 ملفي الشخصي</h3>
+    <div class="row">
+      <img id="rb-avatar" class="avatar" alt="الصورة الشخصية">
+      <div>
+        <strong id="rb-fullname">...</strong>
+        <div id="rb-role"></div>
+        <div id="rb-points"></div>
+        <div id="rb-streak"></div>
+      </div>
+    </div>
+    <input type="file" id="rb-image" accept="image/*">
+    <button id="rb-upload">تحديث الصورة</button>
+    <textarea id="rb-bio" maxlength="60" placeholder="نبذة عنك - 60 حرفاً"></textarea>
+    <button id="rb-bio-save">حفظ النبذة</button>
+  </section>
+
+  <!-- TOP 10 -->
+  <section class="panel">
+    <h3>🏆 لوحة الشرف</h3>
+    <div id="rb-leaders">جارٍ التحميل...</div>
+  </section>
+
+  <!-- PUBLIC CHAT -->
+  <section class="panel">
+    <h3>💬 الجروب الرسمي</h3>
+    <div id="rb-chat-state" class="status"></div>
+    <div id="rb-public-messages"></div>
+    <textarea id="rb-public-input" maxlength="250" placeholder="اكتب رسالتك..."></textarea>
+    <button id="rb-public-send">إرسال</button>
+  </section>
+
+  <!-- FRIENDS -->
+  <section class="panel">
+    <h3>🤝 الأصدقاء</h3>
+    <input id="rb-friend-id" placeholder="معرف الطالب">
+    <button id="rb-friend-request">إرسال طلب صداقة</button>
+    <h4>الطلبات الواردة</h4>
+    <div id="rb-incoming"></div>
+    <h4>أصدقائي</h4>
+    <div id="rb-friends"></div>
+    <div id="rb-private" class="hidden">
+      <h4 id="rb-private-name">المحادثة الخاصة</h4>
+      <div id="rb-private-messages"></div>
+      <textarea id="rb-private-input" maxlength="250" placeholder="اكتب رسالة خاصة"></textarea>
+      <button id="rb-private-send">إرسال</button>
+    </div>
+  </section>
+
+  <!-- RANDOM EXAM -->
+  <section class="panel">
+    <h3>📝 مولّد الامتحانات</h3>
+    <select id="rb-subject"></select>
+    <input id="rb-count" type="number" min="1" max="50" value="10">
+    <button id="rb-create-exam">إنشاء امتحان</button>
+    <div id="rb-exam"></div>
+    <button id="rb-submit-exam" class="hidden">إنهاء الامتحان</button>
+    <div id="rb-exam-result"></div>
+  </section>
+
+  <!-- ADMIN -->
+  <section id="rb-admin" class="panel hidden">
+    <h3>🛡️ لوحة التحكم</h3>
+    <div id="rb-owner-stats"></div>
+    <div id="rb-admin-buttons"></div>
+  </section>
+
+</div>
+
+<script>
+(() => {
+"use strict";
+
+if (window.rbFinalLoaded) return;
+window.rbFinalLoaded = true;
+
+const el = id => document.getElementById("rb-" + id);
+const escapeHTML = value => String(value ?? "").replace(
+  /[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+);
+
+const state = {
+  user:null,
+  profile:null,
+  role:"student",
+  settings:null,
+  friend:null,
+  lastSent:0,
+  questions:[],
+  subjects:[],
+  chatTimer:null,
+  privateTimer:null
+};
+
+const isStaff = () => ["owner","admin"].includes(state.role);
+const isOwner = () => state.role === "owner";
+
+async function result(query) {
+  const {data,error,count} = await query;
+  if(error) throw error;
+  return {data,count};
+}
+
+function notify(message) {
+  alert(message);
+}
+
+async function initialize() {
+  if(!window.db) throw Error("متغير db غير موجود");
+
+  const auth = await db.auth.getUser();
+  state.user = auth.data.user;
+  if(!state.user) throw Error("سجّل الدخول أولاً");
+
+  const p = await result(
+    db.from("profiles").select("*").eq("id",state.user.id).single()
+  );
+
+  state.profile = p.data;
+  state.role = state.profile.role || "student";
+
+  await attendance();
+  renderProfile();
+
+  await Promise.all([
+    loadLeaders(),
+    loadSubjects(),
+    loadSettings(),
+    loadFriends(),
+    loadMessages()
+  ]);
+
+  await loadAdmin();
+  startRealtimeRefresh();
+}
+
+/* PROFILE */
+
+function renderProfile() {
+  const p = state.profile;
+
+  el("avatar").src = p.avatar_url || "https://placehold.co/100";
+  el("fullname").textContent = p.full_name || "طالب";
+  el("role").textContent = "الصلاحية: " + state.role;
+  el("points").textContent = "النقاط: " + (p.points || 0);
+  el("streak").textContent = "أيام الاستمرار: " + (p.streak_days || 0);
+  el("bio").value = p.bio || "";
+}
+
+/* DAILY ATTENDANCE */
+
+async function attendance() {
+  const p = state.profile;
+  const now = new Date();
+  const today = now.toLocaleDateString("en-CA");
+  const previous = p.last_seen
+    ? new Date(p.last_seen).toLocaleDateString("en-CA")
+    : "";
+
+  const updates = {last_seen:now.toISOString()};
+
+  if(previous !== today) {
+    updates.points = Number(p.points || 0) + 10;
+    updates.streak_days = Number(p.streak_days || 0) + 1;
+  }
+
+  await result(
+    db.from("profiles").update(updates).eq("id",state.user.id)
+  );
+
+  state.profile = {...p,...updates};
+}
+
+el("bio-save").onclick = async () => {
+  try {
+    const bio = el("bio").value.trim();
+    if(bio.length > 60) throw Error("الحد الأقصى 60 حرفاً");
+
+    await result(
+      db.from("profiles").update({bio}).eq("id",state.user.id)
+    );
+
+    state.profile.bio = bio;
+    notify("تم حفظ النبذة");
+  } catch(e) {notify(e.message);}
+};
+
+/* AVATAR WEBP */
+
+el("upload").onclick = async () => {
+  try {
+    const file = el("image").files[0];
+    if(!file) throw Error("اختر صورة أولاً");
+
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+
+    try {
+      await new Promise((resolve,reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        img.src = url;
+      });
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 250;
+      canvas.height = 250;
+
+      const scale = Math.max(250/img.width,250/img.height);
+      const w = img.width*scale;
+      const h = img.height*scale;
+
+      canvas.getContext("2d").drawImage(
+        img,(250-w)/2,(250-h)/2,w,h
+      );
+
+      const blob = await new Promise(resolve =>
+        canvas.toBlob(resolve,"image/webp",0.8)
+      );
+
+      if(!blob) throw Error("فشل ضغط الصورة");
+
+      const path = state.user.id + ".webp";
+
+      await result(
+        db.storage.from("avatars").upload(path,blob,{
+          upsert:true,
+          contentType:"image/webp"
+        })
+      );
+
+      const {data} = db.storage.from("avatars").getPublicUrl(path);
+
+      await result(
+        db.from("profiles").update({
+          avatar_url:data.publicUrl
+        }).eq("id",state.user.id)
+      );
+
+      state.profile.avatar_url = data.publicUrl;
+      renderProfile();
+      notify("تم تحديث الصورة");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch(e) {notify(e.message);}
+};
+
+/* TOP 10 */
+
+async function loadLeaders() {
+  const {data} = await result(
+    db.from("top_10_students")
+      .select("id,full_name,avatar_url,grade,total_score")
+      .order("total_score",{ascending:false})
+      .limit(10)
+  );
+
+  el("leaders").innerHTML = data.map((p,i) => `
+    <div class="item row">
+      <b>${i+1}</b>
+      <img class="avatar" src="${escapeHTML(p.avatar_url || "https://placehold.co/80")}" alt="">
+      <div>
+        <b>${escapeHTML(p.full_name)}</b>
+        <div>${escapeHTML(p.grade)} | ${escapeHTML(p.total_score)}</div>
+      </div>
+    </div>
+  `).join("") || "لا يوجد طلاب حالياً";
+}
+
+/* SUBJECTS */
+
+async function loadSubjects() {
+  const {data} = await result(db.from("subjects").select("*"));
+  state.subjects = data;
+
+  el("subject").innerHTML = data.map(s => `
+    <option value="${escapeHTML(s.id)}">
+      ${escapeHTML(s.name || s.title || s.subject_name || s.id)}
+    </option>
+  `).join("");
+}
+
+/* RANDOM QUESTIONS */
+
+el("create-exam").onclick = async () => {
+  try {
+    const subject = el("subject").value;
+    const count = Math.min(50,Math.max(1,Number(el("count").value)));
+
+    if(!subject) throw Error("اختر المادة");
+
+    const {data} = await result(
+      db.from("questions").select("*")
+        .eq("subject_id",subject)
+        .limit(1000)
+    );
+
+    if(!data.length) throw Error("لا توجد أسئلة");
+
+    state.questions = [...data]
+      .sort(() => Math.random() - 0.5)
+      .slice(0,count);
+
+    const fields = ["question","question_text","content","text"];
+    const optionFields = ["options","choices","answers"];
+
+    el("exam").innerHTML = state.questions.map((q,i) => {
+      const questionField = fields.find(k => q[k] != null);
+      const optionField = optionFields.find(k => q[k] != null);
+
+      let options = q[optionField];
+      if(typeof options === "string") {
+        try {options = JSON.parse(options);} catch {}
+      }
+
+      let optionHTML = "";
+
+      if(Array.isArray(options)) {
+        optionHTML = options.map((o,j) => `
+          <label>
+            <input type="radio" name="rb-q-${i}" value="${j}">
+            ${escapeHTML(typeof o === "object" ? o.text : o)}
+          </label>
+        `).join("");
+      } else if(options && typeof options === "object") {
+        optionHTML = Object.entries(options).map(([key,value]) => `
+          <label>
+            <input type="radio" name="rb-q-${i}" value="${escapeHTML(key)}">
+            ${escapeHTML(value)}
+          </label>
+        `).join("");
+      }
+
+      return `
+        <div class="question">
+          <b>السؤال ${i+1}</b>
+          <p>${escapeHTML(questionField ? q[questionField] : "لم يتم التعرف على عمود السؤال")}</p>
+          ${optionHTML}
+        </div>
+      `;
+    }).join("");
+
+    el("submit-exam").classList.remove("hidden");
+    el("exam-result").textContent = "";
+  } catch(e) {notify(e.message);}
+};
+
+el("submit-exam").onclick = () => {
+  let correct = 0;
+  let answered = 0;
+
+  state.questions.forEach((q,i) => {
+    const selected = document.querySelector(
+      `input[name="rb-q-${i}"]:checked`
+    );
+
+    if(!selected) return;
+    answered++;
+
+    const key = ["correct_answer","correct_option","answer","correct"]
+      .find(k => q[k] != null);
+
+    if(key && String(q[key]) === selected.value) correct++;
+  });
+
+  el("exam-result").textContent =
+    `أجبت عن ${answered} من ${state.questions.length} سؤالاً. ` +
+    (state.questions.every(q =>
+      ["correct_answer","correct_option","answer","correct"].some(k=>q[k]!=null)
+    ) ? `إجابات صحيحة: ${correct}` : "لم تتوفر مفاتيح الإجابات لجميع الأسئلة.");
+};
+
+/* PLATFORM SETTINGS */
+
+async function loadSettings() {
+  const {data} = await result(
+    db.from("platform_settings").select("*").eq("id",1).single()
+  );
+
+  state.settings = data;
+  el("chat-state").textContent = data.chat_locked
+    ? "🔒 الشات مغلق" : "🟢 الشات مفتوح";
+}
+
+/* PUBLIC COMMUNITY */
+
+async function loadMessages() {
+  const {data} = await result(
+    db.from("rb_community_messages")
+      .select("*")
+      .eq("room_key","owner_main_group")
+      .is("recipient_id",null)
+      .order("created_at",{ascending:true})
+      .limit(100)
+  );
+
+  el("public-messages").innerHTML = data.map(m => `
+    <div class="item">
+      ${m.is_pinned ? "📌 " : ""}
+      <p>${escapeHTML(m.content)}</p>
+      <small>${escapeHTML(m.sender_id)}</small>
+      <div class="actions">
+        <button data-react="${escapeHTML(m.id)}">❤️ تفاعل</button>
+        ${isStaff() ? `<button data-pin="${escapeHTML(m.id)}">${m.is_pinned ? "إلغاء التثبيت" : "تثبيت"}</button>` : ""}
+      </div>
+      <small>التفاعلات: ${escapeHTML(JSON.stringify(m.reactions || {}))}</small>
+    </div>
+  `).join("");
+
+  el("public-messages").querySelectorAll("[data-react]").forEach(b => {
+    b.onclick = () => react(b.dataset.react);
+  });
+
+  el("public-messages").querySelectorAll("[data-pin]").forEach(b => {
+    b.onclick = () => togglePin(b.dataset.pin);
+  });
+}
+
+el("public-send").onclick = async () => {
+  try {
+    if(state.settings.chat_locked) throw Error("الشات مغلق");
+
+    if(state.profile.is_muted) throw Error("حسابك مكتوم");
+
+    const content = el("public-input").value.trim();
+    if(!content) return;
+    if(content.length > 250) throw Error("الحد 250 حرفاً");
+
+    const now = Date.now();
+    if(state.role === "student" && now-state.lastSent < 5000)
+      throw Error("انتظر خمس ثوانٍ");
+
+    await result(
+      db.from("rb_community_messages").insert({
+        sender_id:state.user.id,
+        room_key:"owner_main_group",
+        recipient_id:null,
+        content
+      })
+    );
+
+    state.lastSent = now;
+    el("public-input").value = "";
+    await loadMessages();
+  } catch(e) {notify(e.message);}
+};
+
+async function react(id) {
+  try {
+    const {data:m} = await result(
+      db.from("rb_community_messages").select("reactions")
+        .eq("id",id).single()
+    );
+
+    const reactions = m.reactions || {};
+    const users = reactions.heart || [];
+
+    reactions.heart = users.includes(state.user.id)
+      ? users.filter(x=>x!==state.user.id)
+      : [...users,state.user.id];
+
+    await result(
+      db.from("rb_community_messages")
+        .update({reactions}).eq("id",id)
+    );
+
+    await loadMessages();
+  } catch(e) {notify(e.message);}
+}
+
+async function togglePin(id) {
+  if(!isStaff()) return;
+
+  try {
+    const {data:m} = await result(
+      db.from("rb_community_messages").select("is_pinned")
+        .eq("id",id).single()
+    );
+
+    await result(
+      db.from("rb_community_messages")
+        .update({is_pinned:!m.is_pinned}).eq("id",id)
+    );
+
+    await loadMessages();
+  } catch(e) {notify(e.message);}
+}
+
+/* FRIENDSHIPS */
+
+el("friend-request").onclick = async () => {
+  try {
+    const id = el("friend-id").value.trim();
+    if(!id || id===state.user.id) throw Error("معرف غير صحيح");
+
+    await result(
+      db.from("friendships").insert({
+        requester_id:state.user.id,
+        addressee_id:id,
+        status:"pending"
+      })
+    );
+
+    notify("تم إرسال طلب الصداقة");
+    await loadFriends();
+  } catch(e) {notify(e.message);}
+};
+
+async function loadFriends() {
+  const {data:incoming} = await result(
+    db.from("friendships").select("*")
+      .eq("addressee_id",state.user.id)
+      .eq("status","pending")
+  );
+
+  el("incoming").innerHTML = incoming.map(f => `
+    <div class="item">
+      ${escapeHTML(f.requester_id)}
+      <button data-accept="${escapeHTML(f.requester_id)}">قبول</button>
+    </div>
+  `).join("");
+
+  el("incoming").querySelectorAll("[data-accept]").forEach(b => {
+    b.onclick = async () => {
+      try {
+        await result(
+          db.from("friendships").update({status:"accepted"})
+            .eq("requester_id",b.dataset.accept)
+            .eq("addressee_id",state.user.id)
+            .eq("status","pending")
+        );
+        await loadFriends();
+      } catch(e) {notify(e.message);}
+    };
+  });
+
+  const {data:friends} = await result(
+    db.from("friendships").select("*")
+      .eq("status","accepted")
+      .or(`requester_id.eq.${state.user.id},addressee_id.eq.${state.user.id}`)
+  );
+
+  el("friends").innerHTML = friends.map(f => {
+    const id = f.requester_id===state.user.id
+      ? f.addressee_id : f.requester_id;
+
+    return `
+      <div class="item">
+        ${escapeHTML(id)}
+        <button data-open="${escapeHTML(id)}">مراسلة</button>
+      </div>
+    `;
+  }).join("");
+
+  el("friends").querySelectorAll("[data-open]").forEach(b => {
+    b.onclick = () => openPrivate(b.dataset.open);
+  });
+}
+
+async function verifyFriend(id) {
+  const {data} = await result(
+    db.from("friendships").select("id")
+      .eq("status","accepted")
+      .or(
+        `and(requester_id.eq.${state.user.id},addressee_id.eq.${id}),`+
+        `and(requester_id.eq.${id},addressee_id.eq.${state.user.id})`
+      )
+  );
+  return data.length > 0;
+}
+
+async function openPrivate(id) {
+  if(!await verifyFriend(id)) throw Error("الصداقة غير مقبولة");
+
+  state.friend = id;
+  el("private").classList.remove("hidden");
+  el("private-name").textContent = "محادثة الصديق: " + id;
+  await loadPrivateMessages();
+}
+
+async function loadPrivateMessages() {
+  if(!state.friend) return;
+
+  const {data} = await result(
+    db.from("rb_community_messages").select("*")
+      .or(
+        `and(sender_id.eq.${state.user.id},recipient_id.eq.${state.friend}),`+
+        `and(sender_id.eq.${state.friend},recipient_id.eq.${state.user.id})`
+      )
+      .order("created_at").limit(100)
+  );
+
+  el("private-messages").innerHTML = data.map(m => `
+    <div class="item">
+      <small>${escapeHTML(m.sender_id)}</small>
+      <p>${escapeHTML(m.content)}</p>
+    </div>
+  `).join("");
+}
+
+el("private-send").onclick = async () => {
+  try {
+    if(!state.friend) throw Error("اختر صديقاً");
+    if(state.settings.chat_locked) throw Error("الشات مغلق");
+    if(state.profile.is_muted) throw Error("حسابك مكتوم");
+    if(!await verifyFriend(state.friend)) throw Error("الصداقة غير مقبولة");
+
+    const content = el("private-input").value.trim();
+    if(!content) return;
+    if(content.length>250) throw Error("الحد 250 حرفاً");
+
+    await result(
+      db.from("rb_community_messages").insert({
+        sender_id:state.user.id,
+        room_key:"private",
+        recipient_id:state.friend,
+        content
+      })
+    );
+
+    el("private-input").value = "";
+    await loadPrivateMessages();
+  } catch(e) {notify(e.message);}
+};
+
+/* ADMIN PANEL */
+
+async function loadAdmin() {
+  if(!isStaff()) return;
+
+  el("admin").classList.remove("hidden");
+
+  if(isOwner()) {
+    const [students,online] = await Promise.all([
+      result(db.from("profiles").select("id",{count:"exact",head:true})
+        .eq("role","student")),
+      result(db.from("profiles").select("id",{count:"exact",head:true})
+        .gte("last_seen",new Date(Date.now()-300000).toISOString()))
+    ]);
+
+    el("owner-stats").innerHTML = `
+      <div class="item">إجمالي الطلاب: ${students.count ?? "غير متاح"}</div>
+      <div class="item">المتصلون آخر 5 دقائق: ${online.count ?? "غير متاح"}</div>
+      <div class="item">
+        وضع الصيانة: ${state.settings.maintenance_mode ? "مفعل" : "متوقف"}
+        <button id="rb-maintenance">
+          ${state.settings.maintenance_mode ? "إيقاف الصيانة" : "تفعيل الصيانة"}
+        </button>
+      </div>
+    `;
+  }
+
+  el("admin-buttons").innerHTML = `
+    <div class="item">
+      حالة الشات: ${state.settings.chat_locked ? "مغلق" : "مفتوح"}
+      <button id="rb-toggle-chat">تغيير الحالة</button>
+    </div>
+    <h4>إدارة الحسابات</h4>
+    <input id="rb-target-id" placeholder="معرف الطالب UUID">
+    <button id="rb-toggle-mute">كتم / إلغاء كتم</button>
+    <button id="rb-delete-account">حذف الحساب نهائياً</button>
+  `;
+
+  const maintenance = document.getElementById("rb-maintenance");
+  if(maintenance) maintenance.onclick = async () => {
+    try {
+      await result(
+        db.from("platform_settings")
+          .update({maintenance_mode:!state.settings.maintenance_mode})
+          .eq("id",1)
+      );
+      await loadSettings();
+      await loadAdmin();
+      notify("تم تحديث الصيانة");
+    } catch(e) {notify(e.message);}
+  };
+
+  document.getElementById("rb-toggle-chat").onclick = async () => {
+    try {
+      await result(
+        db.from("platform_settings")
+          .update({chat_locked:!state.settings.chat_locked})
+          .eq("id",1)
+      );
+      await loadSettings();
+      await loadAdmin();
+      notify("تم تحديث الشات");
+    } catch(e) {notify(e.message);}
+  };
+
+  document.getElementById("rb-toggle-mute").onclick = async () => {
+    try {
+      const id = document.getElementById("rb-target-id").value.trim();
+      if(!id || id===state.user.id) throw Error("معرف غير صحيح");
+
+      const {data:p} = await result(
+        db.from("profiles").select("is_muted")
+          .eq("id",id).single()
+      );
+
+      await result(
+        db.from("profiles").update({is_muted:!p.is_muted}).eq("id",id)
+      );
+
+      notify("تم تحديث حالة الكتم");
+    } catch(e) {notify(e.message);}
+  };
+
+  document.getElementById("rb-delete-account").onclick = async () => {
+    try {
+      const id = document.getElementById("rb-target-id").value.trim();
+      if(!id || id===state.user.id) throw Error("معرف غير صالح");
+
+      if(!confirm("هل تريد حذف الحساب نهائياً؟")) return;
+
+      const {data:p} = await result(
+        db.from("profiles").select("avatar_url").eq("id",id).single()
+      );
+
+      if(p.avatar_url) {
+        await result(
+          db.storage.from("avatars").remove([id+".webp"])
+        );
+      }
+
+      await result(
+        db.rpc("delete_user_completely",{target_user_id:id})
+      );
+
+      notify("تم تنفيذ طلب الحذف");
+    } catch(e) {notify(e.message);}
+  };
+}
+
+/* REFRESH */
+
+function startRealtimeRefresh() {
+  state.chatTimer = setInterval(() => {
+    loadMessages().catch(console.error);
+    loadSettings().catch(console.error);
+  },10000);
+
+  state.privateTimer = setInterval(() => {
+    loadPrivateMessages().catch(console.error);
+    loadFriends().catch(console.error);
+  },12000);
+}
+
+initialize().catch(e => {
+  console.error("RB Platform:",e);
+  notify("تعذر تشغيل الإضافات: "+e.message);
+});
+
+})();
+</script>
+
 restoreSession();
 </script>
 </body>
