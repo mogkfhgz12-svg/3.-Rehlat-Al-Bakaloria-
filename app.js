@@ -1,11 +1,18 @@
-```javascript
+
 /* ==========================================
    رحلة البكالوريا - التطبيق التفاعلي
    Supabase Platform
 ========================================== */
 
+// 1. إعداد الاتصال الصحيح
 const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
 const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
+
+// التأكد من تحميل مكتبة Supabase
+if (!window.supabase) {
+  alert("تعذر تحميل مكتبة Supabase. راجع رابط المكتبة في index.html");
+  throw new Error("Supabase library not loaded");
+}
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
@@ -40,6 +47,7 @@ const pageNames = {
   tasks: "تنظيم الوقت"
 };
 
+// أدوات مساعدة
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, c => ({
     "&": "&amp;",
@@ -53,6 +61,7 @@ function escapeHTML(value) {
 function showMessage(message, success = false) {
   const box = $("authMessage");
   if (!box) return;
+
   box.textContent = message;
   box.style.color = success ? "#00d58a" : "#ff7777";
 }
@@ -71,10 +80,12 @@ function errorBox(error) {
 
 function render(title, html) {
   $("pageContent").classList.remove("hidden");
+
   $("pageBody").innerHTML = `
     <h2>${escapeHTML(title)}</h2>
     ${html}
   `;
+
   $("pageContent").scrollIntoView({
     behavior: "smooth",
     block: "start"
@@ -100,8 +111,11 @@ async function query(table, columns = "*") {
   return data || [];
 }
 
-/* AUTH */
+/* ==========================================
+   AUTH - تسجيل الدخول وإنشاء الحساب
+========================================== */
 
+// التبديل بين تسجيل الدخول وإنشاء الحساب
 document.querySelectorAll("[data-auth-tab]").forEach(button => {
   button.addEventListener("click", () => {
     const tab = button.dataset.authTab;
@@ -112,10 +126,12 @@ document.querySelectorAll("[data-auth-tab]").forEach(button => {
 
     $("loginForm").classList.toggle("hidden", tab !== "login");
     $("registerForm").classList.toggle("hidden", tab !== "register");
+
     showMessage("");
   });
 });
 
+// إنشاء حساب
 $("registerForm").addEventListener("submit", async event => {
   event.preventDefault();
 
@@ -147,43 +163,65 @@ $("registerForm").addEventListener("submit", async event => {
 
     if (error) throw error;
 
-    if (data.session) {
+    if (data.session && data.user) {
       await loadPlatform(data.user);
     } else {
       showMessage("تم إنشاء الحساب. راجع بريدك لتأكيد الحساب.", true);
     }
+
   } catch (error) {
+    console.error("Register error:", error);
     showMessage("تعذر إنشاء الحساب: " + error.message);
+
   } finally {
     submit.disabled = false;
     submit.textContent = "إنشاء الحساب";
   }
 });
 
+// تسجيل الدخول
 $("loginForm").addEventListener("submit", async event => {
   event.preventDefault();
 
   const submit = event.submitter;
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+
+  if (!email || !password) {
+    showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
+    return;
+  }
+
   submit.disabled = true;
   submit.textContent = "جارٍ الدخول...";
 
   try {
     const { data, error } = await db.auth.signInWithPassword({
-      email: $("loginEmail").value.trim().toLowerCase(),
-      password: $("loginPassword").value
+      email,
+      password
     });
 
     if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("لم يتم العثور على بيانات الحساب.");
+    }
+
     await loadPlatform(data.user);
+
   } catch (error) {
+    console.error("Login error:", error);
     showMessage("تعذر تسجيل الدخول: " + error.message);
+
   } finally {
     submit.disabled = false;
     submit.textContent = "دخول المنصة";
   }
 });
 
-/* PROFILE */
+/* ==========================================
+   PROFILE - تحميل بيانات الطالب
+========================================== */
 
 async function loadPlatform(user) {
   currentUser = user;
@@ -197,6 +235,7 @@ async function loadPlatform(user) {
 
     if (error) throw error;
 
+    // إنشاء ملف الطالب إذا لم يكن موجودًا
     if (!data) {
       const { error: insertError } = await db
         .from("profiles")
@@ -215,6 +254,7 @@ async function loadPlatform(user) {
         .single();
 
       if (result.error) throw result.error;
+
       data = result.data;
     }
 
@@ -229,13 +269,19 @@ async function loadPlatform(user) {
     $("pointsCount").textContent = data.points ?? 0;
     $("streakCount").textContent = data.streak_days ?? 0;
 
-    const { count } = await db
+    // عدد النتائج
+    const { count, error: countError } = await db
       .from("results")
       .select("id", { count: "exact", head: true })
       .eq("student_id", user.id);
 
+    if (countError) {
+      console.warn("Results count:", countError.message);
+    }
+
     $("examCount").textContent = count ?? 0;
 
+    // التحقق من المالك
     const isOwner = await verifyOwner();
 
     $("adminPanel").classList.toggle("hidden", !isOwner);
@@ -249,12 +295,14 @@ async function loadPlatform(user) {
     }
 
     showMessage("");
+
   } catch (error) {
-    console.error(error);
+    console.error("Load platform error:", error);
     showMessage("تعذر تحميل بيانات الحساب: " + error.message);
   }
 }
 
+// التحقق من وجود الحساب في owner_access
 async function verifyOwner() {
   if (!currentUser) return false;
 
@@ -272,10 +320,14 @@ async function verifyOwner() {
   return !!data;
 }
 
-/* NAVIGATION */
+/* ==========================================
+   NAVIGATION - التنقل بين الأقسام
+========================================== */
 
 document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => openPage(button.dataset.page));
+  button.addEventListener("click", () => {
+    openPage(button.dataset.page);
+  });
 });
 
 async function openPage(page) {
@@ -298,17 +350,23 @@ async function openPage(page) {
       case "tasks": return await showTasks();
     }
   } catch (error) {
+    console.error("Page error:", error);
     render(pageNames[page], errorBox(error));
   }
 }
 
-/* SUBJECTS */
+/* ==========================================
+   SUBJECTS - المواد والدروس
+========================================== */
 
 async function showSubjects() {
   const subjects = await query("subjects");
 
   if (!subjects.length) {
-    return render("المواد والدروس", box("لا توجد مواد", "لم تتم إضافة مواد حتى الآن."));
+    return render(
+      "المواد والدروس",
+      box("لا توجد مواد", "لم تتم إضافة مواد حتى الآن.")
+    );
   }
 
   render("المواد والدروس", subjects.map(s => `
@@ -333,14 +391,31 @@ async function showLessons(subjectId) {
     <div class="content-box" style="margin:12px 0;padding:16px">
       <h3>${escapeHTML(lesson.title)}</h3>
       <p>${escapeHTML(lesson.content || "")}</p>
-      ${lesson.video_url ? `<p><a href="${escapeHTML(lesson.video_url)}" target="_blank" rel="noopener">مشاهدة الفيديو</a></p>` : ""}
-      ${lesson.pdf_url ? `<p><a href="${escapeHTML(lesson.pdf_url)}" target="_blank" rel="noopener">فتح ملف الدرس</a></p>` : ""}
+
+      ${lesson.video_url ? `
+        <p>
+          <a href="${escapeHTML(lesson.video_url)}" target="_blank" rel="noopener">
+            مشاهدة الفيديو
+          </a>
+        </p>
+      ` : ""}
+
+      ${lesson.pdf_url ? `
+        <p>
+          <a href="${escapeHTML(lesson.pdf_url)}" target="_blank" rel="noopener">
+            فتح ملف الدرس
+          </a>
+        </p>
+      ` : ""}
+
       ${button("تمت المذاكرة", "progress:" + lesson.id)}
     </div>
   `).join("") : box("لا توجد دروس", "لم تتم إضافة دروس لهذه المادة."));
 }
 
-/* EXAMS */
+/* ==========================================
+   EXAMS - الامتحانات
+========================================== */
 
 async function showExams() {
   const { data, error } = await db
@@ -367,7 +442,10 @@ async function startExam(id) {
     .eq("exam_id", id);
 
   if (error) throw error;
-  if (!data.length) throw new Error("لا توجد أسئلة في هذا الامتحان.");
+
+  if (!data.length) {
+    throw new Error("لا توجد أسئلة في هذا الامتحان.");
+  }
 
   activeExam = { id, questions: data };
 
@@ -377,7 +455,8 @@ async function startExam(id) {
         <div class="content-box" style="margin:12px 0;padding:16px">
           <h3>السؤال ${i + 1}</h3>
           <p>${escapeHTML(q.question_text)}</p>
-          ${["a","b","c","d"].map(letter => `
+
+          ${["a", "b", "c", "d"].map(letter => `
             <label style="display:block;margin:10px 0">
               <input type="radio" name="q_${q.id}" value="${letter.toUpperCase()}" required>
               ${escapeHTML(q["option_" + letter])}
@@ -385,19 +464,24 @@ async function startExam(id) {
           `).join("")}
         </div>
       `).join("")}
+
       <button type="submit">تسليم الإجابات</button>
     </form>
+
     <p id="examMessage" aria-live="polite"></p>
   `);
 
   $("examForm").addEventListener("submit", async event => {
     event.preventDefault();
+
     $("examMessage").textContent =
       "نموذج الإجابات جاهز، لكن تسليم الامتحان وحساب الدرجة يحتاجان دالة آمنة في قاعدة البيانات. لم يتم تسجيل درجة غير موثوقة.";
   });
 }
 
-/* MISTAKES */
+/* ==========================================
+   MISTAKES - بنك أخطائي
+========================================== */
 
 async function showMistakes() {
   const { data, error } = await db
@@ -416,6 +500,7 @@ async function showMistakes() {
       <textarea name="answer" placeholder="الإجابة الصحيحة" required></textarea>
       <button type="submit">حفظ الخطأ</button>
     </form>
+
     ${data.map(item => box(item.subject, `
       <p>${escapeHTML(item.question_text)}</p>
       <p>الإجابة: ${escapeHTML(item.correct_answer)}</p>
@@ -424,6 +509,7 @@ async function showMistakes() {
 
   $("mistakeForm").addEventListener("submit", async event => {
     event.preventDefault();
+
     const form = event.target;
 
     const { error } = await db.from("mistake_bank").insert({
@@ -434,11 +520,14 @@ async function showMistakes() {
     });
 
     if (error) return notify(error.message);
+
     await showMistakes();
   });
 }
 
-/* CHAT */
+/* ==========================================
+   CHAT - جروب المنصة
+========================================== */
 
 async function showChat() {
   const { data, error } = await db
@@ -459,6 +548,7 @@ async function showChat() {
           </div>
         `).join("")}
       </div>
+
       <form id="chatForm">
         <input name="message" placeholder="اكتب رسالتك..." required maxlength="1500">
         <button type="submit">إرسال</button>
@@ -468,6 +558,7 @@ async function showChat() {
 
   $("chatForm").addEventListener("submit", async event => {
     event.preventDefault();
+
     const form = event.target;
 
     const { error } = await db.from("group_messages").insert({
@@ -478,11 +569,14 @@ async function showChat() {
     });
 
     if (error) return notify(error.message);
+
     await showChat();
   });
 }
 
-/* FRIENDS */
+/* ==========================================
+   FRIENDS - الأصدقاء
+========================================== */
 
 async function showFriends() {
   const { data, error } = await db
@@ -499,6 +593,7 @@ async function showFriends() {
       <input name="friendId" placeholder="معرّف حساب الصديق" required>
       <button type="submit">إرسال الطلب</button>
     </form>
+
     ${data.map(f => box("طلب صداقة", `
       <p>الحالة: ${escapeHTML(f.status)}</p>
       <p>من: ${escapeHTML(f.requester_id)}</p>
@@ -516,11 +611,14 @@ async function showFriends() {
     });
 
     if (error) return notify(error.message);
+
     await showFriends();
   });
 }
 
-/* LIBRARY */
+/* ==========================================
+   LIBRARY - المكتبة
+========================================== */
 
 async function showLibrary() {
   const { data, error } = await db
@@ -537,7 +635,9 @@ async function showLibrary() {
   `)).join("") : box("المكتبة فارغة", "ستظهر ملفات الدروس المضافة هنا."));
 }
 
-/* LEADERBOARD */
+/* ==========================================
+   LEADERBOARD - لوحة الأوائل
+========================================== */
 
 async function showLeaderboard() {
   const { data, error } = await db
@@ -553,7 +653,9 @@ async function showLeaderboard() {
   )).join("") || box("لا توجد نتائج", "ستظهر لوحة الأوائل هنا."));
 }
 
-/* PROFILE */
+/* ==========================================
+   PROFILE - الملف الشخصي
+========================================== */
 
 async function showProfile() {
   const { data, error } = await db
@@ -568,12 +670,16 @@ async function showProfile() {
     <form id="profileForm" class="content-box" style="padding:16px">
       <label>الاسم</label>
       <input name="name" value="${escapeHTML(data.full_name)}" required>
+
       <label>الصف الدراسي</label>
       <input value="${escapeHTML(data.grade)}" disabled>
+
       <label>نبذة قصيرة</label>
       <textarea name="bio" maxlength="60">${escapeHTML(data.bio || "")}</textarea>
+
       <p>النقاط: ${data.points ?? 0}</p>
       <p>أيام الاستمرارية: ${data.streak_days ?? 0}</p>
+
       <button type="submit">حفظ التعديلات</button>
     </form>
   `);
@@ -589,13 +695,17 @@ async function showProfile() {
       .eq("id", currentUser.id);
 
     if (error) return notify(error.message);
+
     notify("تم حفظ الملف الشخصي.");
+
     await loadPlatform(currentUser);
     await showProfile();
   });
 }
 
-/* NOTIFICATIONS */
+/* ==========================================
+   NOTIFICATIONS - الإشعارات
+========================================== */
 
 async function showNotifications() {
   const { data, error } = await db
@@ -612,7 +722,9 @@ async function showNotifications() {
   `)).join("") || box("لا توجد إشعارات", "لا توجد إشعارات جديدة."));
 }
 
-/* TASKS */
+/* ==========================================
+   TASKS - تنظيم الوقت
+========================================== */
 
 async function showTasks() {
   const { data, error } = await db
@@ -631,6 +743,7 @@ async function showTasks() {
       <input name="due" type="datetime-local">
       <button type="submit">إضافة المهمة</button>
     </form>
+
     ${data.map(task => box(task.title, `
       <p>${escapeHTML(task.description || "")}</p>
       <p>${task.completed ? "مكتملة" : "لم تكتمل"}</p>
@@ -640,6 +753,7 @@ async function showTasks() {
 
   $("taskForm").addEventListener("submit", async event => {
     event.preventDefault();
+
     const form = event.target;
 
     const { error } = await db.from("rb_study_tasks").insert({
@@ -650,21 +764,28 @@ async function showTasks() {
     });
 
     if (error) return notify(error.message);
+
     await showTasks();
   });
 }
 
-/* ACTIONS */
+/* ==========================================
+   ACTIONS - تنفيذ الأزرار
+========================================== */
 
 $("pageBody").addEventListener("click", async event => {
-  const action = event.target.dataset.action;
-  if (!action) return;
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+
+  const action = target.dataset.action;
 
   try {
     if (action.startsWith("lessons:")) {
       await showLessons(action.split(":")[1]);
+
     } else if (action.startsWith("exam:")) {
       await startExam(action.split(":")[1]);
+
     } else if (action.startsWith("task:")) {
       const id = action.split(":")[1];
 
@@ -683,7 +804,9 @@ $("pageBody").addEventListener("click", async event => {
         .eq("user_id", currentUser.id);
 
       if (result.error) throw result.error;
+
       await showTasks();
+
     } else if (action.startsWith("progress:")) {
       const id = action.split(":")[1];
 
@@ -699,25 +822,36 @@ $("pageBody").addEventListener("click", async event => {
         });
 
       if (error) throw error;
+
       notify("تم تسجيل إنجاز الدرس.");
     }
+
   } catch (error) {
+    console.error("Action error:", error);
     notify(error.message);
   }
 });
 
-/* BACK AND LOGOUT */
+/* ==========================================
+   BACK AND LOGOUT
+========================================== */
 
+// العودة للرئيسية
 $("backBtn").addEventListener("click", () => {
   $("pageContent").classList.add("hidden");
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+// زر الإشعارات
 $("notificationBtn").addEventListener("click", () => {
-  if (currentUser) openPage("notifications");
-  else notify("سجل الدخول أولاً.");
+  if (currentUser) {
+    openPage("notifications");
+  } else {
+    notify("سجل الدخول أولاً.");
+  }
 });
 
+// تسجيل الخروج
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
 
@@ -734,20 +868,26 @@ $("logoutBtn").addEventListener("click", async () => {
 
   $("loginForm").reset();
   $("registerForm").reset();
+
   showMessage("تم تسجيل الخروج بنجاح.", true);
 });
 
-/* INITIALIZATION */
+/* ==========================================
+   INITIALIZATION - تشغيل المنصة
+========================================== */
 
 async function initializePlatform() {
   try {
     const { data, error } = await db.auth.getSession();
+
     if (error) throw error;
 
     if (data.session?.user) {
       await loadPlatform(data.session.user);
     }
+
   } catch (error) {
+    console.error("Initialization error:", error);
     showMessage("تعذر الاتصال: " + error.message);
   }
 }
@@ -762,4 +902,3 @@ db.auth.onAuthStateChange((event, session) => {
 initializePlatform();
 
 console.log("رحلة البكالوريا - التطبيق التفاعلي جاهز.");
-```
