@@ -1,588 +1,154 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>رحلة البكالوريا | لوحة الإدارة</title>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#080d18;color:#fff;font-family:Cairo,sans-serif}
-button,input,textarea,select{font:inherit}
-button{cursor:pointer;border:0}
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.box{background:#121d30;border:1px solid #283650;border-radius:20px;padding:25px;width:100%;max-width:440px}
-h1,h2,h3{margin-top:0}
-input,textarea,select{
-width:100%;padding:13px;margin:7px 0;background:#091323;
-color:white;border:1px solid #30415d;border-radius:10px
-}
-textarea{min-height:90px;resize:vertical}
-.btn{background:#725bff;color:white;padding:12px 17px;border-radius:10px;font-weight:bold}
-.btn2{background:#1d2b42;color:white;padding:10px 15px;border-radius:10px}
-.layout{display:none}
-aside{
-position:fixed;right:0;top:0;bottom:0;width:245px;
-background:#101a2b;padding:20px;border-left:1px solid #283650
-}
-.brand{font-size:20px;font-weight:900;margin-bottom:30px}
-aside button{
-display:block;width:100%;padding:13px;text-align:right;
-background:transparent;color:#bdc8dc;border-radius:10px;margin:5px 0
-}
-aside button:hover,aside button.active{background:#29264e;color:white}
-main{margin-right:245px;padding:25px;max-width:1400px}
-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
-.panel{background:#121d30;border:1px solid #283650;border-radius:17px;padding:20px;margin-bottom:20px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
-.stat{background:#1b2940;padding:20px;border-radius:15px}
-.stat strong{display:block;font-size:25px;color:#25d7bf;margin-top:8px}
-.page{display:none}
-.page.active{display:block}
-.row{
-background:#1b2940;padding:15px;border-radius:12px;margin:10px 0;
-display:flex;justify-content:space-between;gap:12px;align-items:center;
-flex-wrap:wrap
-}
-small,.muted{color:#a5b2c9}
-.message{padding:12px;border-radius:10px;margin:10px 0;background:#202c42}
-.success{color:#45e2ba}
-.error{color:#ff8594}
-button:disabled{opacity:.5;cursor:not-allowed}
-@media(max-width:750px){
-aside{position:static;width:100%;display:flex;overflow:auto;padding:10px}
-aside .brand{display:none}
-aside button{min-width:max-content;width:auto}
-main{margin:0;padding:14px}
-header{align-items:flex-start;gap:10px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رحلة البكالوريا | المنصة التعليمية</title>
+  <!-- خط تجوال العربي -->
+  <link href="https://googleapis.com" rel="stylesheet">
+  <!-- مكتبة أيقونات Lucide -->
+  <script src="https://unpkg.com"></script>
+  <!-- مكتبة Supabase -->
+  <script src="https://jsdelivr.net"></script>
+  <!-- مكتبة Tailwind CSS -->
+  <script src="https://tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Tajawal', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              200: '#bae6fd',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1',
+              900: '#0c4a6e',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Tajawal', sans-serif; transition: background-color 0.3s, color 0.3s; }
+    .glass-nav { backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-
-<body>
-
-<section id="login">
-<div class="box">
-<h1>👑 رحلة البكالوريا</h1>
-<p class="muted">تسجيل دخول الإدارة</p>
-
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-
-<button class="btn" id="loginButton" style="width:100%" onclick="signIn()">
-دخول المنصة
-</button>
-
-<div id="loginMsg"></div>
-</div>
-</section>
-
-<div class="layout" id="layout">
-
-<aside>
-<div class="brand">👑 رحلة البكالوريا</div>
-
-<button onclick="go('home',this)" class="active">🏠 الرئيسية</button>
-<button onclick="go('materials',this)">📚 المواد والدروس</button>
-<button onclick="go('announcements',this)">📢 الإعلانات</button>
-<button onclick="go('students',this)">👨‍🎓 الطلاب</button>
-<button onclick="go('exams',this)">📝 الامتحانات</button>
-<button onclick="go('chat',this)">💬 الشات</button>
-<button onclick="go('profile',this)">👤 حسابي</button>
-<button onclick="signOut()">🚪 خروج</button>
-</aside>
-
-<main>
-
-<header>
-<div>
-<h2 id="heading">الرئيسية</h2>
-<small id="welcome">أهلاً بك</small>
-</div>
-<span>👑 لوحة الإدارة</span>
-</header>
-
-<section class="page active" id="home">
-
-<div class="panel">
-<h2>مرحباً بك في لوحة التحكم</h2>
-<p class="muted">إدارة منصة رحلة البكالوريا من مكان واحد.</p>
-</div>
-
-<div class="grid">
-<div class="stat">دور الحساب<strong id="role">...</strong></div>
-<div class="stat">عدد الطلاب<strong id="studentCount">...</strong></div>
-<div class="stat">عدد الدروس<strong id="lessonCount">...</strong></div>
-<div class="stat">عدد المواد<strong id="subjectCount">...</strong></div>
-</div>
-
-<div class="panel" style="margin-top:20px">
-<h3>حالة الاتصال</h3>
-<div id="connection">جاري الفحص...</div>
-</div>
-
-</section>
-
-<section class="page" id="materials">
-
-<div class="panel">
-<h3>إضافة درس جديد</h3>
-
-<input id="lessonTitle" placeholder="عنوان الدرس">
-
-<select id="lessonSubject">
-<option value="">اختر المادة</option>
-</select>
-
-<input id="lessonNumber" type="number" placeholder="ترتيب الدرس">
-
-<textarea id="lessonDescription" placeholder="محتوى الدرس والشرح النصي"></textarea>
-
-<input id="videoURL" type="url" placeholder="رابط فيديو الشرح">
-<input id="fileURL" type="url" placeholder="رابط ملف المذكرة">
-
-<button class="btn" id="addLessonButton" onclick="addLesson()">
-إضافة الدرس
-</button>
-
-<div id="lessonMsg"></div>
-</div>
-
-<div class="panel">
-<h3>الدروس الموجودة</h3>
-<div id="lessonList">جاري التحميل...</div>
-</div>
-
-</section>
-
-<section class="page" id="announcements">
-
-<div class="panel">
-<h3>نشر إعلان</h3>
-
-<input id="announcementTitle" placeholder="عنوان الإعلان">
-<textarea id="announcementText" placeholder="محتوى الإعلان"></textarea>
-
-<button class="btn" onclick="addAnnouncement()">نشر الإعلان</button>
-
-<div id="announcementMsg"></div>
-</div>
-
-<div class="panel">
-<h3>الإعلانات المنشورة</h3>
-<div id="announcementList"></div>
-</div>
-
-</section>
-
-<section class="page" id="students">
-
-<div class="panel">
-<h3>الطلاب المسجلون</h3>
-<div id="studentsList">جاري التحميل...</div>
-</div>
-
-</section>
-
-<section class="page" id="exams">
-<div class="panel">
-<h3>📝 إدارة الامتحانات</h3>
-<p class="muted">
-قسم الامتحانات يحتاج واجهة متوافقة مع جداول exams وquestions
-ودالة submit_exam الموجودة في قاعدة البيانات.
-لم يتم استبدال نظام التصحيح الحالي.
-</p>
-</div>
-</section>
-
-<section class="page" id="chat">
-<div class="panel">
-<h3>💬 نظام الشات</h3>
-<p class="muted">
-نظام الشات الحالي محفوظ كما هو. هذه الصفحة لا تستبدل نظام الرسائل
-ولا تعدّل جداول المحادثات.
-</p>
-</div>
-</section>
-
-<section class="page" id="profile">
-<div class="panel">
-<h3>حسابك</h3>
-<div id="ownerInfo"></div>
-</div>
-</section>
-
-</main>
-</div>
-
-<script>
-const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-let user = null;
-let profile = null;
-let subjects = [];
-
-const $ = id => document.getElementById(id);
-
-const escapeHTML = value =>
-  String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-
-function note(id, message, success=false) {
-  $(id).innerHTML =
-    `<div class="message ${success ? "success" : "error"}">
-      ${escapeHTML(message)}
-    </div>`;
-}
-
-function isAdmin() {
-  return ["owner","admin"].includes(profile?.role);
-}
-
-async function signIn() {
-  const email = $("email").value.trim();
-  const password = $("password").value;
-
-  if (!email || !password) {
-    note("loginMsg","اكتب البريد الإلكتروني وكلمة المرور.");
-    return;
-  }
-
-  $("loginButton").disabled = true;
-  $("loginMsg").textContent = "جاري تسجيل الدخول...";
-
-  try {
-    const {data,error} = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    await initialize(data.user);
-
-  } catch(error) {
-    note("loginMsg",error.message || "تعذر تسجيل الدخول.");
-  } finally {
-    $("loginButton").disabled = false;
-  }
-}
-
-async function initialize(currentUser) {
-  user = currentUser;
-
-  const {data,error} = await db
-    .from("profiles")
-    .select("id,full_name,role,grade,points")
-    .eq("id",user.id)
-    .single();
-
-  if (error || !data) {
-    note("loginMsg","تعذر قراءة ملف الحساب: " + (error?.message || ""));
-    return;
-  }
-
-  profile = data;
-
-  $("login").style.display = "none";
-  $("layout").style.display = "block";
-
-  $("welcome").textContent =
-    "أهلاً " + (profile.full_name || user.email);
-
-  $("role").textContent = profile.role || "student";
-
-  $("ownerInfo").innerHTML = `
-    <div class="row">الاسم: ${escapeHTML(profile.full_name)}</div>
-    <div class="row">البريد: ${escapeHTML(user.email)}</div>
-    <div class="row">الصلاحية: ${escapeHTML(profile.role)}</div>
-    <div class="row">الصف الدراسي: ${escapeHTML(profile.grade)}</div>
-    <div class="row">النقاط: ${escapeHTML(profile.points)}</div>
-  `;
-
-  if (!isAdmin()) {
-    $("connection").innerHTML =
-      '<span class="error">هذا الحساب لا يمتلك صلاحيات الإدارة.</span>';
-
-    document.querySelectorAll("aside button").forEach(button => {
-      const action = button.getAttribute("onclick") || "";
-      if (["materials","announcements","students","exams"].some(x => action.includes(x))) {
-        button.style.display = "none";
-      }
-    });
-
-    document.querySelectorAll(".page").forEach(page => {
-      if (page.id !== "home" && page.id !== "profile" && page.id !== "chat") {
-        page.innerHTML = '<div class="panel">لا تملك صلاحية الوصول إلى هذا القسم.</div>';
-      }
-    });
-
-    return;
-  }
-
-  await refresh();
-}
-
-async function refresh() {
-  $("connection").textContent = "جاري تحميل البيانات...";
-
-  try {
-    await Promise.all([
-      loadSubjects(),
-      loadLessons(),
-      loadStudents(),
-      loadAnnouncements()
-    ]);
-
-    $("connection").innerHTML =
-      '<span class="success">تم الاتصال وتحميل البيانات.</span>';
-
-  } catch(error) {
-    $("connection").innerHTML =
-      '<span class="error">حدث خطأ أثناء تحميل البيانات.</span>';
-  }
-}
-
-function go(id,button) {
-  const page = $(id);
-  if (!page) return;
-
-  document.querySelectorAll(".page").forEach(p =>
-    p.classList.remove("active")
-  );
-
-  page.classList.add("active");
-
-  document.querySelectorAll("aside button").forEach(b =>
-    b.classList.remove("active")
-  );
-
-  button.classList.add("active");
-  $("heading").textContent = button.textContent;
-}
-
-async function loadSubjects() {
-  const {data,error} = await db
-    .from("subjects")
-    .select("id,title")
-    .order("sort_order");
-
-  if (error) throw error;
-
-  subjects = data || [];
-
-  $("subjectCount").textContent = subjects.length;
-
-  $("lessonSubject").innerHTML =
-    '<option value="">اختر المادة</option>' +
-    subjects.map(subject =>
-      `<option value="${escapeHTML(subject.id)}">
-        ${escapeHTML(subject.title)}
-      </option>`
-    ).join("");
-}
-
-async function loadLessons() {
-  const {data,error} = await db
-    .from("lessons")
-    .select("*")
-    .order("sort_order")
-    .limit(100);
-
-  if (error) throw error;
-
-  const lessons = data || [];
-
-  $("lessonCount").textContent = lessons.length;
-
-  const subjectMap = Object.fromEntries(
-    subjects.map(subject => [subject.id,subject.title])
-  );
-
-  $("lessonList").innerHTML = lessons.map(lesson => `
-    <div class="row">
-      <div>
-        <b>${escapeHTML(lesson.title)}</b>
-        <br>
-        <small>${escapeHTML(lesson.content)}</small>
+<body class="bg-brand-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24">
+
+  <!-- ================= شاشة تسجيل الدخول / إنشاء حساب ================= -->
+  <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-brand-100 via-white to-sky-100 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+    <div class="w-full max-w-md bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl rounded-3xl shadow-2xl border border-brand-100 dark:border-slate-800 p-8">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-gradient-to-tr from-brand-600 to-sky-400 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-lg shadow-brand-500/30 text-white">
+          <i data-lucide="graduation-cap" class="w-9 h-9"></i>
+        </div>
+        <h1 class="text-2xl font-black text-brand-700 dark:text-sky-400">رحلة البكالوريا 🎓</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">بوابة تانية بكالوريا الذكية للتفوق</p>
+        <div id="seats-badge" class="inline-block mt-3 px-3 py-1 rounded-full text-xs font-bold bg-sky-100 text-brand-700 dark:bg-sky-950 dark:text-sky-300">
+          جاري التحقق من المقاعد المتاحة (1,000 مقعد)...
+        </div>
       </div>
-      <span>${escapeHTML(subjectMap[lesson.subject_id] || "مادة غير محددة")}</span>
-    </div>
-  `).join("") || "لا توجد دروس حتى الآن.";
-}
 
-async function addLesson() {
-  if (!isAdmin()) {
-    note("lessonMsg","ليس لديك صلاحية إضافة الدروس.");
-    return;
-  }
-
-  const title = $("lessonTitle").value.trim();
-  const subjectId = $("lessonSubject").value;
-
-  if (!title || !subjectId) {
-    note("lessonMsg","أدخل عنوان الدرس واختر المادة.");
-    return;
-  }
-
-  const record = {
-    title,
-    subject_id: subjectId,
-    content: $("lessonDescription").value.trim(),
-    video_url: $("videoURL").value.trim() || null,
-    pdf_url: $("fileURL").value.trim() || null,
-    sort_order: Number($("lessonNumber").value) || 0
-  };
-
-  $("addLessonButton").disabled = true;
-
-  try {
-    const {error} = await db.from("lessons").insert(record);
-
-    if (error) throw error;
-
-    note("lessonMsg","تمت إضافة الدرس بنجاح.",true);
-
-    [
-      "lessonTitle",
-      "lessonNumber",
-      "lessonDescription",
-      "videoURL",
-      "fileURL"
-    ].forEach(id => $(id).value = "");
-
-    $("lessonSubject").value = "";
-
-    await loadLessons();
-
-  } catch(error) {
-    note("lessonMsg","تعذر إضافة الدرس: " + error.message);
-  } finally {
-    $("addLessonButton").disabled = false;
-  }
-}
-
-async function loadAnnouncements() {
-  const {data,error} = await db
-    .from("announcements")
-    .select("*")
-    .order("created_at",{ascending:false})
-    .limit(50);
-
-  if (error) throw error;
-
-  $("announcementList").innerHTML = (data || []).map(item => `
-    <div class="row">
-      <div>
-        <b>${escapeHTML(item.title)}</b>
-        <br>
-        <small>${escapeHTML(item.body)}</small>
+      <div class="flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl mb-6">
+        <button onclick="switchAuthTab('login')" id="tab-login" class="flex-1 py-2 rounded-lg text-sm font-bold bg-white dark:bg-slate-700 text-brand-600 dark:text-sky-400 shadow-sm transition">تسجيل الدخول</button>
+        <button onclick="switchAuthTab('register')" id="tab-register" class="flex-1 py-2 rounded-lg text-sm font-bold text-slate-500 dark:text-slate-400 transition">إنشاء حساب</button>
       </div>
+
+      <form id="auth-form" onsubmit="handleAuth(event)" class="space-y-4">
+        <div id="name-field" class="hidden">
+          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">الاسم الثلاثي للطالب</label>
+          <input type="text" id="auth-name" placeholder="مثال: أحمد محمد علي" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">البريد الإلكتروني</label>
+          <input type="email" id="auth-email" required placeholder="student@example.com" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1 text-slate-600 dark:text-slate-300">كلمة المرور</label>
+          <input type="password" id="auth-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-brand-500 outline-none text-sm">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-sky-500 hover:from-brand-700 hover:to-sky-600 text-white font-bold shadow-lg shadow-brand-500/30 transition transform active:scale-95">
+          دخول المنصة 🚀
+        </button>
+      </form>
+      <p id="auth-error" class="text-red-500 text-xs text-center mt-3 font-bold hidden"></p>
     </div>
-  `).join("") || "لا توجد إعلانات منشورة.";
-}
+  </div>
 
-async function addAnnouncement() {
-  if (!isAdmin()) {
-    note("announcementMsg","ليس لديك صلاحية نشر الإعلانات.");
-    return;
-  }
+  <!-- ================= التطبيق الرئيسي ================= -->
+  <div id="main-app" class="hidden">
 
-  const title = $("announcementTitle").value.trim();
-  const body = $("announcementText").value.trim();
+    <!-- الشريط العلوي (Top Header) -->
+    <header class="sticky top-0 z-40 glass-nav bg-white/85 dark:bg-slate-900/85 border-b border-brand-100 dark:border-slate-800 px-4 py-3">
+      <div class="max-w-3xl mx-auto flex items-center justify-between">
+        
+        <!-- اليمين: اختصار الشات + الإشعارات -->
+        <div class="flex items-center gap-2">
+          <button onclick="openSection('chat')" class="relative p-2.5 rounded-xl bg-brand-100/80 dark:bg-slate-800 text-brand-700 dark:text-sky-400 hover:bg-brand-200 transition" title="جروب المنصة الرسمي">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-500 rounded-full animate-ping"></span>
+          </button>
 
-  if (!title || !body) {
-    note("announcementMsg","أدخل عنوان الإعلان ومحتواه.");
-    return;
-  }
+          <button onclick="toggleNotificationsModal()" class="relative p-2.5 rounded-xl bg-sky-100/80 dark:bg-slate-800 text-sky-700 dark:text-sky-400 hover:bg-sky-200 transition" title="الإشعارات">
+            <i data-lucide="bell" class="w-5 h-5"></i>
+            <span id="notif-dot" class="hidden absolute top-1.5 right-1.5 w-2 h-2 bg-rose-500 rounded-full"></span>
+          </button>
+        </div>
 
-  try {
-    const {error} = await db
-      .from("announcements")
-      .insert({
-        title,
-        body,
-        created_by: user.id
-      });
+        <!-- المنتصف: اسم المنصة -->
+        <div class="flex items-center gap-2">
+          <span class="font-black text-lg bg-gradient-to-r from-brand-700 to-sky-500 dark:from-sky-400 dark:to-brand-300 bg-clip-text text-transparent">
+            رحلة البكالوريا
+          </span>
+        </div>
 
-    if (error) throw error;
-
-    note("announcementMsg","تم نشر الإعلان بنجاح.",true);
-
-    $("announcementTitle").value = "";
-    $("announcementText").value = "";
-
-    await loadAnnouncements();
-
-  } catch(error) {
-    note("announcementMsg","تعذر نشر الإعلان: " + error.message);
-  }
-}
-
-async function loadStudents() {
-  const {data,count,error} = await db
-    .from("profiles")
-    .select("id,full_name,grade,points,created_at",{count:"exact"})
-    .eq("role","student")
-    .order("created_at",{ascending:false})
-    .limit(100);
-
-  if (error) throw error;
-
-  $("studentCount").textContent = count ?? 0;
-
-  $("studentsList").innerHTML = (data || []).map(student => `
-    <div class="row">
-      <div>
-        <b>${escapeHTML(student.full_name || "طالب")}</b>
-        <br>
-        <small>الصف: ${escapeHTML(student.grade || "غير محدد")}</small>
+        <!-- اليسار: زر فتح القائمة الجانبية -->
+        <button onclick="toggleSidebar()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-brand-100 transition">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
       </div>
-      <span>النقاط: ${escapeHTML(student.points ?? 0)}</span>
-    </div>
-  `).join("") || "لا يوجد طلاب مسجلون.";
-}
+    </header>
 
-async function signOut() {
-  await db.auth.signOut();
-  location.reload();
-}
+    <!-- ================= القائمة الجانبية (Sidebar Drawer) ================= -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden transition-opacity"></div>
+    <aside id="sidebar-drawer" class="fixed top-0 left-0 h-full w-72 bg-white dark:bg-slate-900 shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 border-r border-slate-200 dark:border-slate-800">
+      <div>
+        <div class="flex items-center gap-3 pb-5 border-b border-slate-100 dark:border-slate-800">
+          <img id="side-avatar" src="https://ui-avatars.com" class="w-12 h-12 rounded-2xl object-cover border-2 border-brand-500">
+          <div class="overflow-hidden">
+            <h3 id="side-name" class="font-bold text-sm truncate">اسم الطالب</h3>
+            <span id="side-role-badge" class="text-[11px] px-2 py-0.5 rounded-md bg-brand-100 text-brand-700 dark:bg-sky-900 dark:text-sky-300 font-bold">طالب بكالوريا</span>
+          </div>
+        </div>
 
-db.auth.onAuthStateChange((event,session) => {
-  if (event === "SIGNED_OUT") {
-    location.reload();
-  }
-});
+        <nav class="mt-5 space-y-2">
+          <button onclick="openSection('profile'); toggleSidebar()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            <i data-lucide="user" class="w-4 h-4 text-brand-600"></i> ملفي الشخصي
+          </button>
+          <button onclick="openSection('leaderboard'); toggleSidebar()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i> لوحة أوائل الـ 10 طلاب
+          </button>
+          <button onclick="openSection('mistakes'); toggleSidebar()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-rose-500"></i> بنك أخطائي
+          </button>
+          
+          <button id="admin-menu-btn" onclick="openSection('admin'); toggleSidebar()" class="hidden w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-400 text-sm font-bold border border-amber-200 dark:border-amber-800">
+            <i data-lucide="crown" class="w-4 h-4"></i> لوحة تحكم المالك
+          </button>
 
-async function checkSession() {
-  const {data,error} = await db.auth.getSession();
+          <button onclick="toggleDarkMode()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-brand-50 dark:hover:bg-slate-800 text-sm font-bold transition">
+            <span class="flex items-center gap-3">
+              <i data-lucide="moon" class="w-4 h-4 text-indigo-500"></i> المظهر (فاتح / ليلي)
+            </span>
+            <span id="theme-label" class="text-xs text-slate-400">فاتح</span>
+          </button>
+        </nav>
+      </div>
 
-  if (error) {
-    note("loginMsg",error.message);
-    return;
-  }
-
-  if (data.session) {
-    await initialize(data.session.user);
-  }
-}
-
-checkSession();
-</script>
-
-</body>
-</html>
