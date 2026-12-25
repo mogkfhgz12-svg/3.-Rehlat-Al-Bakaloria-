@@ -1,21 +1,29 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07110e">
+  <meta name="description" content="رحلة البكالوريا - منصتك التعليمية المتكاملة">
   <title>رحلة البكالوريا | المنصة التعليمية</title>
 
+  <!-- الخطوط -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- التصميم -->
   <link rel="stylesheet" href="style.css">
 
+  <!-- مكتبة Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
   <div id="app">
 
+    <!-- الشريط العلوي -->
     <header class="topbar">
       <div class="brand">
         <div class="brand-icon">🎓</div>
@@ -26,73 +34,180 @@
       </div>
 
       <div class="top-actions">
-        <button id="notificationBtn" class="icon-btn">🔔</button>
-        <button id="logoutBtn" class="logout-btn hidden">خروج</button>
+        <button id="notificationBtn" class="icon-btn" type="button">
+          🔔
+        </button>
+
+        <button id="logoutBtn" class="logout-btn hidden" type="button">
+          خروج
+        </button>
       </div>
     </header>
 
     <main>
 
-      <!-- تسجيل الدخول -->
+      <!-- تسجيل الدخول وإنشاء الحساب -->
       <section id="authSection" class="auth-section">
         <div class="auth-card">
+
           <div class="auth-logo">🎓</div>
+
           <h2>أهلاً بك في رحلة البكالوريا</h2>
           <p>منصتك التعليمية المتكاملة للنجاح والتفوق</p>
 
+          <!-- التبديل بين الدخول والتسجيل -->
           <div class="auth-tabs">
-            <button class="active" data-auth-tab="login">تسجيل الدخول</button>
-            <button data-auth-tab="register">إنشاء حساب</button>
+            <button
+              type="button"
+              class="active"
+              data-auth-tab="login">
+              تسجيل الدخول
+            </button>
+
+            <button
+              type="button"
+              data-auth-tab="register">
+              إنشاء حساب
+            </button>
           </div>
 
+          <!-- نموذج تسجيل الدخول -->
           <form id="loginForm">
-            <label>البريد الإلكتروني</label>
-            <input id="loginEmail" type="email" required placeholder="أدخل بريدك الإلكتروني">
 
-            <label>كلمة المرور</label>
-            <input id="loginPassword" type="password" required placeholder="كلمة المرور">
+            <label for="loginEmail">
+              البريد الإلكتروني
+            </label>
 
-            <button class="primary-btn" type="submit">دخول المنصة</button>
+            <input
+              id="loginEmail"
+              name="email"
+              type="email"
+              autocomplete="username"
+              required
+              placeholder="أدخل بريدك الإلكتروني">
+
+            <label for="loginPassword">
+              كلمة المرور
+            </label>
+
+            <input
+              id="loginPassword"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="كلمة المرور">
+
+            <button
+              class="primary-btn"
+              type="submit">
+              دخول المنصة
+            </button>
+
           </form>
 
+          <!-- نموذج إنشاء الحساب -->
           <form id="registerForm" class="hidden">
-            <label>الاسم الكامل</label>
-            <input id="registerName" required placeholder="اسمك بالكامل">
 
-            <label>البريد الإلكتروني</label>
-            <input id="registerEmail" type="email" required placeholder="البريد الإلكتروني">
+            <label for="registerName">
+              الاسم الكامل
+            </label>
 
-            <label>الصف الدراسي</label>
-            <select id="registerGrade" required>
+            <input
+              id="registerName"
+              name="full_name"
+              type="text"
+              autocomplete="name"
+              required
+              placeholder="اسمك بالكامل">
+
+            <label for="registerEmail">
+              البريد الإلكتروني
+            </label>
+
+            <input
+              id="registerEmail"
+              name="email"
+              type="email"
+              autocomplete="email"
+              required
+              placeholder="البريد الإلكتروني">
+
+            <label for="registerGrade">
+              الصف الدراسي
+            </label>
+
+            <select
+              id="registerGrade"
+              name="grade"
+              required>
+
               <option value="">اختر الصف</option>
               <option value="أولى بكالوريا">أولى بكالوريا</option>
               <option value="تانية بكالوريا">تانية بكالوريا</option>
               <option value="تالتة ثانوي">تالتة ثانوي</option>
+
             </select>
 
-            <label>كلمة المرور</label>
-            <input id="registerPassword" type="password" minlength="6" required placeholder="6 أحرف على الأقل">
+            <label for="registerPassword">
+              كلمة المرور
+            </label>
 
-            <button class="primary-btn" type="submit">إنشاء الحساب</button>
+            <input
+              id="registerPassword"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              minlength="6"
+              required
+              placeholder="6 أحرف على الأقل">
+
+            <button
+              class="primary-btn"
+              type="submit">
+              إنشاء الحساب
+            </button>
+
           </form>
 
-          <div id="authMessage" class="message"></div>
+          <!-- رسائل النظام -->
+          <div
+            id="authMessage"
+            class="message"
+            role="status"
+            aria-live="polite">
+          </div>
+
         </div>
       </section>
 
-      <!-- التطبيق -->
+      <!-- التطبيق الرئيسي -->
       <section id="mainSection" class="hidden">
 
+        <!-- الترحيب بالطالب -->
         <div class="welcome-card">
+
           <div>
             <span>مرحباً بك 👋</span>
-            <h2 id="welcomeName">الطالب</h2>
-            <p id="welcomeGrade">رحلتك نحو التفوق تبدأ الآن</p>
+
+            <h2 id="welcomeName">
+              الطالب
+            </h2>
+
+            <p id="welcomeGrade">
+              رحلتك نحو التفوق تبدأ الآن
+            </p>
           </div>
-          <div class="welcome-icon">🏆</div>
+
+          <div class="welcome-icon">
+            🏆
+          </div>
+
         </div>
 
+        <!-- إحصائيات الطالب -->
         <div class="stats-grid">
+
           <div class="stat-card">
             <span>⭐</span>
             <strong id="pointsCount">0</strong>
@@ -110,77 +225,106 @@
             <strong id="examCount">0</strong>
             <small>الامتحانات</small>
           </div>
+
         </div>
 
-        <h2 class="section-title">خدمات المنصة</h2>
+        <h2 class="section-title">
+          خدمات المنصة
+        </h2>
 
+        <!-- أقسام المنصة -->
         <div class="services-grid">
-          <button class="service-card" data-page="subjects">
-            <span>📚</span><strong>المواد والدروس</strong>
+
+          <button class="service-card" type="button" data-page="subjects">
+            <span>📚</span>
+            <strong>المواد والدروس</strong>
             <small>الدروس والمذكرات والشروحات</small>
           </button>
 
-          <button class="service-card" data-page="exams">
-            <span>📝</span><strong>الامتحانات</strong>
+          <button class="service-card" type="button" data-page="exams">
+            <span>📝</span>
+            <strong>الامتحانات</strong>
             <small>اختبر مستواك</small>
           </button>
 
-          <button class="service-card" data-page="mistakes">
-            <span>❌</span><strong>بنك أخطائي</strong>
+          <button class="service-card" type="button" data-page="mistakes">
+            <span>❌</span>
+            <strong>بنك أخطائي</strong>
             <small>راجع الأسئلة التي أخطأت فيها</small>
           </button>
 
-          <button class="service-card" data-page="chat">
-            <span>💬</span><strong>جروب المنصة</strong>
+          <button class="service-card" type="button" data-page="chat">
+            <span>💬</span>
+            <strong>جروب المنصة</strong>
             <small>تواصل مع الطلاب</small>
           </button>
 
-          <button class="service-card" data-page="friends">
-            <span>👥</span><strong>الأصدقاء</strong>
+          <button class="service-card" type="button" data-page="friends">
+            <span>👥</span>
+            <strong>الأصدقاء</strong>
             <small>طلبات الصداقة والمحادثات</small>
           </button>
 
-          <button class="service-card" data-page="library">
-            <span>📖</span><strong>المكتبة</strong>
+          <button class="service-card" type="button" data-page="library">
+            <span>📖</span>
+            <strong>المكتبة</strong>
             <small>ملفات ومذكرات PDF</small>
           </button>
 
-          <button class="service-card" data-page="leaderboard">
-            <span>🏆</span><strong>لوحة الأوائل</strong>
+          <button class="service-card" type="button" data-page="leaderboard">
+            <span>🏆</span>
+            <strong>لوحة الأوائل</strong>
             <small>أفضل 10 طلاب</small>
           </button>
 
-          <button class="service-card" data-page="profile">
-            <span>👤</span><strong>ملفي الشخصي</strong>
+          <button class="service-card" type="button" data-page="profile">
+            <span>👤</span>
+            <strong>ملفي الشخصي</strong>
             <small>بياناتك وإنجازاتك</small>
           </button>
 
-          <button class="service-card" data-page="notifications">
-            <span>🔔</span><strong>الإشعارات</strong>
+          <button class="service-card" type="button" data-page="notifications">
+            <span>🔔</span>
+            <strong>الإشعارات</strong>
             <small>كل جديد في المنصة</small>
           </button>
 
-          <button class="service-card" data-page="tasks">
-            <span>⏰</span><strong>تنظيم الوقت</strong>
+          <button class="service-card" type="button" data-page="tasks">
+            <span>⏰</span>
+            <strong>تنظيم الوقت</strong>
             <small>نظم جدول مذاكرتك</small>
           </button>
+
         </div>
 
+        <!-- الصفحات الداخلية -->
         <section id="pageContent" class="page-content hidden">
-          <button id="backBtn" class="back-btn">→ العودة للرئيسية</button>
+
+          <button
+            id="backBtn"
+            class="back-btn"
+            type="button">
+            → العودة للرئيسية
+          </button>
+
           <div id="pageBody"></div>
+
         </section>
 
-        <!-- لوحة الإدارة -->
+        <!-- لوحة الإدارة والمالك -->
         <section id="adminPanel" class="admin-panel hidden">
+
           <h2>🛡️ لوحة الإدارة</h2>
+
           <div id="adminContent"></div>
+
         </section>
 
       </section>
 
     </main>
 
+    <!-- التذييل -->
     <footer>
       <p>© رحلة البكالوريا 2026</p>
       <span>معاً نحو التفوق والنجاح 🎓</span>
@@ -188,6 +332,8 @@
 
   </div>
 
+  <!-- تشغيل التطبيق -->
   <script src="app.js"></script>
+
 </body>
 </html>
