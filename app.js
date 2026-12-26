@@ -1,904 +1,717 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap');
 
-/* ==========================================
-   رحلة البكالوريا - التطبيق التفاعلي
-   Supabase Platform
-========================================== */
-
-// 1. إعداد الاتصال الصحيح
-const SUPABASE_URL = "https://bqdmppzjzduinzmtbcni.supabase.co";
-const SUPABASE_KEY = "sb_publishable_e65-lOTnxbFyYzUeS6vPIw_mdSOToWB";
-
-// التأكد من تحميل مكتبة Supabase
-if (!window.supabase) {
-  alert("تعذر تحميل مكتبة Supabase. راجع رابط المكتبة في index.html");
-  throw new Error("Supabase library not loaded");
+:root {
+  --bg: #080d1b;
+  --panel: #111a2e;
+  --panel2: #17243b;
+  --panel3: #1c2d47;
+  --green: #16e6b0;
+  --green2: #00a987;
+  --gold: #e7c77b;
+  --text: #f4f7ff;
+  --muted: #a5b2c9;
+  --border: rgba(22,230,176,.18);
+  --danger: #ff657a;
+  --shadow: 0 15px 40px rgba(0,0,0,.25);
 }
 
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY,
-  {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true
-    }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(0,169,135,.14), transparent 35%),
+    radial-gradient(ellipse at 90% 30%, rgba(231,199,123,.07), transparent 35%),
+    var(--bg);
+  color: var(--text);
+  font-family: 'Cairo', sans-serif;
+  min-height: 100vh;
+  line-height: 1.7;
+}
+
+button, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+  transition: .25s ease;
+}
+
+button:active {
+  transform: scale(.97);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+a {
+  color: var(--green);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--gold);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* TOP BAR */
+
+.topbar {
+  min-height: 82px;
+  padding: 12px 5%;
+  background: rgba(8,13,27,.91);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 8px 30px rgba(0,0,0,.18);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.brand-icon {
+  width: 52px;
+  height: 52px;
+  background: linear-gradient(145deg,var(--green),#007c69);
+  border-radius: 17px;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  box-shadow: 0 0 25px rgba(22,230,176,.22);
+}
+
+.brand h1 {
+  font-size: 20px;
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.brand span {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.icon-btn, .logout-btn {
+  border: 1px solid var(--border);
+  background: var(--panel2);
+  color: var(--text);
+  padding: 10px 16px;
+  border-radius: 13px;
+  box-shadow: 0 5px 15px rgba(0,0,0,.15);
+}
+
+.icon-btn:hover, .logout-btn:hover {
+  background: var(--green2);
+  color: white;
+  border-color: var(--green);
+  transform: translateY(-3px);
+}
+
+/* MAIN */
+
+main {
+  width: min(1180px,92%);
+  margin: 35px auto;
+}
+
+/* LOGIN */
+
+.auth-section {
+  min-height: 76vh;
+  display: grid;
+  place-items: center;
+}
+
+.auth-card {
+  width: min(460px,100%);
+  padding: 34px;
+  background: linear-gradient(145deg,var(--panel),#0d1628);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  box-shadow: 0 25px 70px rgba(0,0,0,.4);
+  position: relative;
+  overflow: hidden;
+}
+
+.auth-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg,var(--green),var(--gold));
+}
+
+.auth-logo {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 18px;
+  border-radius: 25px;
+  display: grid;
+  place-items: center;
+  font-size: 42px;
+  background: linear-gradient(145deg,rgba(22,230,176,.2),rgba(231,199,123,.1));
+  border: 1px solid var(--border);
+  box-shadow: 0 0 30px rgba(22,230,176,.12);
+}
+
+.auth-card h2 {
+  text-align: center;
+  color: var(--gold);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.auth-card > p {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 8px 0 24px;
+}
+
+.auth-tabs {
+  display: flex;
+  background: #080e1c;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  margin-bottom: 22px;
+}
+
+.auth-tabs button {
+  flex: 1;
+  border: 0;
+  padding: 11px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.auth-tabs button.active {
+  background: linear-gradient(135deg,var(--green),var(--green2));
+  color: #061a19;
+  font-weight: 900;
+  box-shadow: 0 5px 18px rgba(22,230,176,.18);
+}
+
+/* FORMS */
+
+form label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 13px 0 6px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid rgba(165,178,201,.18);
+  border-radius: 13px;
+  background: #0a1223;
+  color: white;
+  outline: none;
+  transition: .25s;
+}
+
+textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px rgba(22,230,176,.09);
+}
+
+input::placeholder, textarea::placeholder {
+  color: #74839c;
+}
+
+.primary-btn {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg,var(--green),var(--green2));
+  color: #041b17;
+  font-weight: 900;
+  margin-top: 22px;
+  box-shadow: 0 9px 24px rgba(0,169,135,.2);
+}
+
+.primary-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 13px 30px rgba(0,169,135,.3);
+}
+
+/* WELCOME */
+
+.welcome-card {
+  padding: 32px;
+  border: 1px solid rgba(22,230,176,.25);
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 85% 30%,rgba(22,230,176,.18),transparent 35%),
+    linear-gradient(120deg,#142d3c,#111a2e 65%,#202b3d);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+
+.welcome-card span {
+  color: var(--green);
+  font-weight: 700;
+}
+
+.welcome-card h2 {
+  color: var(--gold);
+  font-size: 29px;
+  margin: 5px 0;
+  font-weight: 900;
+}
+
+.welcome-card p {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.welcome-icon {
+  font-size: 65px;
+  filter: drop-shadow(0 5px 15px rgba(231,199,123,.2));
+}
+
+/* STATS */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 17px;
+  margin: 24px 0 38px;
+}
+
+.stat-card {
+  padding: 22px 12px;
+  text-align: center;
+  background: linear-gradient(145deg,var(--panel2),var(--panel));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  box-shadow: var(--shadow);
+  transition: .3s;
+}
+
+.stat-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--gold);
+}
+
+.stat-card span {
+  font-size: 29px;
+}
+
+.stat-card strong {
+  font-size: 27px;
+  color: var(--green);
+  font-weight: 900;
+}
+
+.stat-card small {
+  color: var(--muted);
+}
+
+/* SERVICES */
+
+.section-title {
+  color: var(--gold);
+  font-size: 23px;
+  margin-bottom: 20px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::before {
+  content: "";
+  width: 5px;
+  height: 27px;
+  border-radius: 5px;
+  background: var(--green);
+}
+
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 18px;
+}
+
+.service-card {
+  min-height: 165px;
+  padding: 22px;
+  text-align: right;
+  border: 1px solid var(--border);
+  border-radius: 21px;
+  background: linear-gradient(145deg,var(--panel2),var(--panel));
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 9px 25px rgba(0,0,0,.17);
+}
+
+.service-card::after {
+  content: "←";
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  color: var(--green);
+  font-size: 19px;
+  opacity: .5;
+  transition: .25s;
+}
+
+.service-card::before {
+  content: "";
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(22,230,176,.05);
+  left: -35px;
+  top: -35px;
+  transition: .3s;
+}
+
+.service-card:hover {
+  border-color: var(--green);
+  background: linear-gradient(145deg,#1a3446,#12283a);
+  transform: translateY(-6px);
+  box-shadow: 0 15px 35px rgba(0,0,0,.3);
+}
+
+.service-card:hover::before {
+  transform: scale(1.7);
+  background: rgba(22,230,176,.1);
+}
+
+.service-card:hover::after {
+  opacity: 1;
+  left: 12px;
+}
+
+.service-card span {
+  font-size: 34px;
+  margin-bottom: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+.service-card strong {
+  font-size: 16px;
+  color: var(--gold);
+  font-weight: 900;
+  position: relative;
+  z-index: 1;
+}
+
+.service-card small {
+  color: var(--muted);
+  font-size: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+/* INTERNAL PAGES */
+
+.page-content, .admin-panel {
+  margin-top: 28px;
+  padding: 26px;
+  background: linear-gradient(145deg,var(--panel),#0e1729);
+  border: 1px solid var(--border);
+  border-radius: 23px;
+  box-shadow: var(--shadow);
+  animation: appear .35s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
-);
-
-const $ = id => document.getElementById(id);
-
-let currentUser = null;
-let currentProfile = null;
-let activePage = "";
-let activeExam = null;
-let examTimer = null;
-
-const pageNames = {
-  subjects: "المواد والدروس",
-  exams: "الامتحانات",
-  mistakes: "بنك أخطائي",
-  chat: "جروب المنصة",
-  friends: "الأصدقاء",
-  library: "المكتبة",
-  leaderboard: "لوحة الأوائل",
-  profile: "ملفي الشخصي",
-  notifications: "الإشعارات",
-  tasks: "تنظيم الوقت"
-};
-
-// أدوات مساعدة
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#039;"
-  })[c]);
-}
-
-function showMessage(message, success = false) {
-  const box = $("authMessage");
-  if (!box) return;
-
-  box.textContent = message;
-  box.style.color = success ? "#00d58a" : "#ff7777";
-}
-
-function notify(message) {
-  alert(message);
-}
-
-function loading(text = "جارٍ التحميل...") {
-  return `<div class="content-box"><p>${escapeHTML(text)}</p></div>`;
-}
-
-function errorBox(error) {
-  return `<div class="content-box"><p style="color:#ff7777">تعذر تحميل البيانات: ${escapeHTML(error?.message || error)}</p></div>`;
-}
-
-function render(title, html) {
-  $("pageContent").classList.remove("hidden");
-
-  $("pageBody").innerHTML = `
-    <h2>${escapeHTML(title)}</h2>
-    ${html}
-  `;
-
-  $("pageContent").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-}
-
-function box(title, body) {
-  return `
-    <div class="content-box" style="margin:12px 0;padding:16px">
-      <h3>${escapeHTML(title)}</h3>
-      ${body}
-    </div>
-  `;
-}
-
-function button(label, action, extra = "") {
-  return `<button type="button" data-action="${escapeHTML(action)}" ${extra}>${escapeHTML(label)}</button>`;
-}
-
-async function query(table, columns = "*") {
-  const { data, error } = await db.from(table).select(columns);
-  if (error) throw error;
-  return data || [];
-}
-
-/* ==========================================
-   AUTH - تسجيل الدخول وإنشاء الحساب
-========================================== */
-
-// التبديل بين تسجيل الدخول وإنشاء الحساب
-document.querySelectorAll("[data-auth-tab]").forEach(button => {
-  button.addEventListener("click", () => {
-    const tab = button.dataset.authTab;
-
-    document.querySelectorAll("[data-auth-tab]").forEach(item => {
-      item.classList.toggle("active", item === button);
-    });
-
-    $("loginForm").classList.toggle("hidden", tab !== "login");
-    $("registerForm").classList.toggle("hidden", tab !== "register");
-
-    showMessage("");
-  });
-});
-
-// إنشاء حساب
-$("registerForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const submit = event.submitter;
-  const fullName = $("registerName").value.trim();
-  const email = $("registerEmail").value.trim().toLowerCase();
-  const grade = $("registerGrade").value;
-  const password = $("registerPassword").value;
-
-  if (!fullName || !email || !grade || password.length < 6) {
-    showMessage("أكمل البيانات وتأكد أن كلمة المرور 6 أحرف على الأقل.");
-    return;
-  }
-
-  submit.disabled = true;
-  submit.textContent = "جارٍ إنشاء الحساب...";
-
-  try {
-    const { data, error } = await db.auth.signUp({
-      email,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          grade
-        }
-      }
-    });
-
-    if (error) throw error;
-
-    if (data.session && data.user) {
-      await loadPlatform(data.user);
-    } else {
-      showMessage("تم إنشاء الحساب. راجع بريدك لتأكيد الحساب.", true);
-    }
-
-  } catch (error) {
-    console.error("Register error:", error);
-    showMessage("تعذر إنشاء الحساب: " + error.message);
-
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "إنشاء الحساب";
-  }
-});
-
-// تسجيل الدخول
-$("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const submit = event.submitter;
-  const email = $("loginEmail").value.trim().toLowerCase();
-  const password = $("loginPassword").value;
-
-  if (!email || !password) {
-    showMessage("اكتب البريد الإلكتروني وكلمة المرور.");
-    return;
-  }
-
-  submit.disabled = true;
-  submit.textContent = "جارٍ الدخول...";
-
-  try {
-    const { data, error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    if (error) throw error;
-
-    if (!data.user) {
-      throw new Error("لم يتم العثور على بيانات الحساب.");
-    }
-
-    await loadPlatform(data.user);
-
-  } catch (error) {
-    console.error("Login error:", error);
-    showMessage("تعذر تسجيل الدخول: " + error.message);
-
-  } finally {
-    submit.disabled = false;
-    submit.textContent = "دخول المنصة";
-  }
-});
-
-/* ==========================================
-   PROFILE - تحميل بيانات الطالب
-========================================== */
-
-async function loadPlatform(user) {
-  currentUser = user;
-
-  try {
-    let { data, error } = await db
-      .from("profiles")
-      .select("*")
-      .eq("id", user.id)
-      .maybeSingle();
-
-    if (error) throw error;
-
-    // إنشاء ملف الطالب إذا لم يكن موجودًا
-    if (!data) {
-      const { error: insertError } = await db
-        .from("profiles")
-        .insert({
-          id: user.id,
-          full_name: user.user_metadata?.full_name || "طالب",
-          grade: user.user_metadata?.grade || "تانية بكالوريا"
-        });
-
-      if (insertError) throw insertError;
-
-      const result = await db
-        .from("profiles")
-        .select("*")
-        .eq("id", user.id)
-        .single();
-
-      if (result.error) throw result.error;
-
-      data = result.data;
-    }
-
-    currentProfile = data;
-
-    $("authSection").classList.add("hidden");
-    $("mainSection").classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-
-    $("welcomeName").textContent = data.full_name || "الطالب";
-    $("welcomeGrade").textContent = data.grade || "";
-    $("pointsCount").textContent = data.points ?? 0;
-    $("streakCount").textContent = data.streak_days ?? 0;
-
-    // عدد النتائج
-    const { count, error: countError } = await db
-      .from("results")
-      .select("id", { count: "exact", head: true })
-      .eq("student_id", user.id);
-
-    if (countError) {
-      console.warn("Results count:", countError.message);
-    }
-
-    $("examCount").textContent = count ?? 0;
-
-    // التحقق من المالك
-    const isOwner = await verifyOwner();
-
-    $("adminPanel").classList.toggle("hidden", !isOwner);
-
-    if (isOwner) {
-      $("adminContent").innerHTML = box(
-        "لوحة المالك",
-        `<p>مرحباً ${escapeHTML(data.full_name)}</p>
-         <p>تم التحقق من صلاحية المالك.</p>`
-      );
-    }
-
-    showMessage("");
-
-  } catch (error) {
-    console.error("Load platform error:", error);
-    showMessage("تعذر تحميل بيانات الحساب: " + error.message);
-  }
-}
-
-// التحقق من وجود الحساب في owner_access
-async function verifyOwner() {
-  if (!currentUser) return false;
-
-  const { data, error } = await db
-    .from("owner_access")
-    .select("id")
-    .eq("id", currentUser.id)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Owner verification:", error);
-    return false;
-  }
-
-  return !!data;
-}
-
-/* ==========================================
-   NAVIGATION - التنقل بين الأقسام
-========================================== */
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => {
-    openPage(button.dataset.page);
-  });
-});
-
-async function openPage(page) {
-  if (!currentUser || !pageNames[page]) return;
-
-  activePage = page;
-  render(pageNames[page], loading());
-
-  try {
-    switch (page) {
-      case "subjects": return await showSubjects();
-      case "exams": return await showExams();
-      case "mistakes": return await showMistakes();
-      case "chat": return await showChat();
-      case "friends": return await showFriends();
-      case "library": return await showLibrary();
-      case "leaderboard": return await showLeaderboard();
-      case "profile": return await showProfile();
-      case "notifications": return await showNotifications();
-      case "tasks": return await showTasks();
-    }
-  } catch (error) {
-    console.error("Page error:", error);
-    render(pageNames[page], errorBox(error));
-  }
-}
-
-/* ==========================================
-   SUBJECTS - المواد والدروس
-========================================== */
-
-async function showSubjects() {
-  const subjects = await query("subjects");
-
-  if (!subjects.length) {
-    return render(
-      "المواد والدروس",
-      box("لا توجد مواد", "لم تتم إضافة مواد حتى الآن.")
-    );
-  }
-
-  render("المواد والدروس", subjects.map(s => `
-    <div class="content-box" style="margin:12px 0;padding:16px">
-      <h3>${escapeHTML(s.title)}</h3>
-      <p>${escapeHTML(s.description || "")}</p>
-      ${button("عرض الدروس", "lessons:" + s.id)}
-    </div>
-  `).join(""));
-}
-
-async function showLessons(subjectId) {
-  const { data, error } = await db
-    .from("lessons")
-    .select("*")
-    .eq("subject_id", subjectId)
-    .order("sort_order");
-
-  if (error) throw error;
-
-  render("دروس المادة", data.length ? data.map(lesson => `
-    <div class="content-box" style="margin:12px 0;padding:16px">
-      <h3>${escapeHTML(lesson.title)}</h3>
-      <p>${escapeHTML(lesson.content || "")}</p>
-
-      ${lesson.video_url ? `
-        <p>
-          <a href="${escapeHTML(lesson.video_url)}" target="_blank" rel="noopener">
-            مشاهدة الفيديو
-          </a>
-        </p>
-      ` : ""}
-
-      ${lesson.pdf_url ? `
-        <p>
-          <a href="${escapeHTML(lesson.pdf_url)}" target="_blank" rel="noopener">
-            فتح ملف الدرس
-          </a>
-        </p>
-      ` : ""}
-
-      ${button("تمت المذاكرة", "progress:" + lesson.id)}
-    </div>
-  `).join("") : box("لا توجد دروس", "لم تتم إضافة دروس لهذه المادة."));
-}
-
-/* ==========================================
-   EXAMS - الامتحانات
-========================================== */
-
-async function showExams() {
-  const { data, error } = await db
-    .from("exams")
-    .select("id,title,total_marks,created_at,is_published")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  render("الامتحانات", data.length ? data.map(exam => `
-    <div class="content-box" style="margin:12px 0;padding:16px">
-      <h3>${escapeHTML(exam.title)}</h3>
-      <p>الدرجة النهائية: ${exam.total_marks ?? 0}</p>
-      ${button("بدء الامتحان", "exam:" + exam.id)}
-    </div>
-  `).join("") : box("لا توجد امتحانات", "ستظهر الامتحانات المنشورة هنا."));
-}
-
-async function startExam(id) {
-  const { data, error } = await db
-    .from("questions")
-    .select("id,question_text,option_a,option_b,option_c,option_d,marks")
-    .eq("exam_id", id);
-
-  if (error) throw error;
-
-  if (!data.length) {
-    throw new Error("لا توجد أسئلة في هذا الامتحان.");
-  }
-
-  activeExam = { id, questions: data };
-
-  render("الامتحان", `
-    <form id="examForm">
-      ${data.map((q, i) => `
-        <div class="content-box" style="margin:12px 0;padding:16px">
-          <h3>السؤال ${i + 1}</h3>
-          <p>${escapeHTML(q.question_text)}</p>
-
-          ${["a", "b", "c", "d"].map(letter => `
-            <label style="display:block;margin:10px 0">
-              <input type="radio" name="q_${q.id}" value="${letter.toUpperCase()}" required>
-              ${escapeHTML(q["option_" + letter])}
-            </label>
-          `).join("")}
-        </div>
-      `).join("")}
-
-      <button type="submit">تسليم الإجابات</button>
-    </form>
-
-    <p id="examMessage" aria-live="polite"></p>
-  `);
-
-  $("examForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    $("examMessage").textContent =
-      "نموذج الإجابات جاهز، لكن تسليم الامتحان وحساب الدرجة يحتاجان دالة آمنة في قاعدة البيانات. لم يتم تسجيل درجة غير موثوقة.";
-  });
-}
-
-/* ==========================================
-   MISTAKES - بنك أخطائي
-========================================== */
-
-async function showMistakes() {
-  const { data, error } = await db
-    .from("mistake_bank")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  render("بنك أخطائي", `
-    <form id="mistakeForm" class="content-box" style="padding:16px">
-      <h3>إضافة خطأ جديد</h3>
-      <input name="subject" placeholder="اسم المادة" required>
-      <textarea name="question" placeholder="السؤال الذي أخطأت فيه" required></textarea>
-      <textarea name="answer" placeholder="الإجابة الصحيحة" required></textarea>
-      <button type="submit">حفظ الخطأ</button>
-    </form>
-
-    ${data.map(item => box(item.subject, `
-      <p>${escapeHTML(item.question_text)}</p>
-      <p>الإجابة: ${escapeHTML(item.correct_answer)}</p>
-    `)).join("")}
-  `);
-
-  $("mistakeForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = event.target;
-
-    const { error } = await db.from("mistake_bank").insert({
-      user_id: currentUser.id,
-      subject: form.subject.value,
-      question_text: form.question.value,
-      correct_answer: form.answer.value
-    });
-
-    if (error) return notify(error.message);
-
-    await showMistakes();
-  });
-}
-
-/* ==========================================
-   CHAT - جروب المنصة
-========================================== */
-
-async function showChat() {
-  const { data, error } = await db
-    .from("group_messages")
-    .select("*")
-    .order("created_at", { ascending: true })
-    .limit(100);
-
-  if (error) throw error;
-
-  render("جروب المنصة", `
-    <div class="content-box" style="padding:14px">
-      <div id="chatMessages" style="max-height:400px;overflow:auto">
-        ${data.map(m => `
-          <div style="padding:10px;border-bottom:1px solid #294438">
-            <strong>${escapeHTML(m.sender_name || "طالب")}</strong>
-            <p>${escapeHTML(m.content)}</p>
-          </div>
-        `).join("")}
-      </div>
-
-      <form id="chatForm">
-        <input name="message" placeholder="اكتب رسالتك..." required maxlength="1500">
-        <button type="submit">إرسال</button>
-      </form>
-    </div>
-  `);
-
-  $("chatForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = event.target;
-
-    const { error } = await db.from("group_messages").insert({
-      user_id: currentUser.id,
-      sender_name: currentProfile.full_name,
-      sender_role: currentProfile.role,
-      content: form.message.value.trim()
-    });
-
-    if (error) return notify(error.message);
-
-    await showChat();
-  });
-}
-
-/* ==========================================
-   FRIENDS - الأصدقاء
-========================================== */
-
-async function showFriends() {
-  const { data, error } = await db
-    .from("friendships")
-    .select("*")
-    .or(`requester_id.eq.${currentUser.id},addressee_id.eq.${currentUser.id}`)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  render("الأصدقاء", `
-    <form id="friendForm" class="content-box" style="padding:16px">
-      <h3>إرسال طلب صداقة</h3>
-      <input name="friendId" placeholder="معرّف حساب الصديق" required>
-      <button type="submit">إرسال الطلب</button>
-    </form>
-
-    ${data.map(f => box("طلب صداقة", `
-      <p>الحالة: ${escapeHTML(f.status)}</p>
-      <p>من: ${escapeHTML(f.requester_id)}</p>
-      <p>إلى: ${escapeHTML(f.addressee_id)}</p>
-    `)).join("")}
-  `);
-
-  $("friendForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const { error } = await db.from("friendships").insert({
-      requester_id: currentUser.id,
-      addressee_id: event.target.friendId.value.trim(),
-      status: "pending"
-    });
-
-    if (error) return notify(error.message);
-
-    await showFriends();
-  });
-}
-
-/* ==========================================
-   LIBRARY - المكتبة
-========================================== */
-
-async function showLibrary() {
-  const { data, error } = await db
-    .from("lessons")
-    .select("id,title,pdf_url,content,subject_id")
-    .not("pdf_url", "is", null)
-    .order("title");
-
-  if (error) throw error;
-
-  render("المكتبة", data.length ? data.map(file => box(file.title, `
-    <p>${escapeHTML(file.content || "")}</p>
-    <a href="${escapeHTML(file.pdf_url)}" target="_blank" rel="noopener">فتح الملف</a>
-  `)).join("") : box("المكتبة فارغة", "ستظهر ملفات الدروس المضافة هنا."));
-}
-
-/* ==========================================
-   LEADERBOARD - لوحة الأوائل
-========================================== */
-
-async function showLeaderboard() {
-  const { data, error } = await db
-    .from("top_10_students")
-    .select("*");
-
-  if (error) throw error;
-
-  render("لوحة الأوائل", data.map((student, i) => box(
-    `المركز ${i + 1}`,
-    `<p>${escapeHTML(student.full_name)}</p>
-     <p>النقاط: ${escapeHTML(student.total_score ?? 0)}</p>`
-  )).join("") || box("لا توجد نتائج", "ستظهر لوحة الأوائل هنا."));
-}
-
-/* ==========================================
-   PROFILE - الملف الشخصي
-========================================== */
-
-async function showProfile() {
-  const { data, error } = await db
-    .from("profiles")
-    .select("full_name,grade,bio,points,streak_days,avatar_url")
-    .eq("id", currentUser.id)
-    .single();
-
-  if (error) throw error;
-
-  render("ملفي الشخصي", `
-    <form id="profileForm" class="content-box" style="padding:16px">
-      <label>الاسم</label>
-      <input name="name" value="${escapeHTML(data.full_name)}" required>
-
-      <label>الصف الدراسي</label>
-      <input value="${escapeHTML(data.grade)}" disabled>
-
-      <label>نبذة قصيرة</label>
-      <textarea name="bio" maxlength="60">${escapeHTML(data.bio || "")}</textarea>
-
-      <p>النقاط: ${data.points ?? 0}</p>
-      <p>أيام الاستمرارية: ${data.streak_days ?? 0}</p>
-
-      <button type="submit">حفظ التعديلات</button>
-    </form>
-  `);
-
-  $("profileForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const { error } = await db.from("profiles")
-      .update({
-        full_name: event.target.name.value.trim(),
-        bio: event.target.bio.value.trim()
-      })
-      .eq("id", currentUser.id);
-
-    if (error) return notify(error.message);
-
-    notify("تم حفظ الملف الشخصي.");
-
-    await loadPlatform(currentUser);
-    await showProfile();
-  });
-}
-
-/* ==========================================
-   NOTIFICATIONS - الإشعارات
-========================================== */
-
-async function showNotifications() {
-  const { data, error } = await db
-    .from("notifications")
-    .select("*")
-    .eq("is_published", true)
-    .order("created_at", { ascending: false });
-
-  if (error) throw error;
-
-  render("الإشعارات", data.map(item => box(item.title, `
-    <p>${escapeHTML(item.message)}</p>
-    <small>${escapeHTML(item.created_at)}</small>
-  `)).join("") || box("لا توجد إشعارات", "لا توجد إشعارات جديدة."));
-}
-
-/* ==========================================
-   TASKS - تنظيم الوقت
-========================================== */
-
-async function showTasks() {
-  const { data, error } = await db
-    .from("rb_study_tasks")
-    .select("*")
-    .eq("user_id", currentUser.id)
-    .order("due_at", { ascending: true });
-
-  if (error) throw error;
-
-  render("تنظيم الوقت", `
-    <form id="taskForm" class="content-box" style="padding:16px">
-      <h3>إضافة مهمة</h3>
-      <input name="title" placeholder="عنوان المهمة" required>
-      <textarea name="description" placeholder="تفاصيل المهمة"></textarea>
-      <input name="due" type="datetime-local">
-      <button type="submit">إضافة المهمة</button>
-    </form>
-
-    ${data.map(task => box(task.title, `
-      <p>${escapeHTML(task.description || "")}</p>
-      <p>${task.completed ? "مكتملة" : "لم تكتمل"}</p>
-      ${button(task.completed ? "إلغاء الإنجاز" : "تم الإنجاز", "task:" + task.id)}
-    `)).join("")}
-  `);
-
-  $("taskForm").addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const form = event.target;
-
-    const { error } = await db.from("rb_study_tasks").insert({
-      user_id: currentUser.id,
-      title: form.title.value.trim(),
-      description: form.description.value.trim(),
-      due_at: form.due.value || null
-    });
-
-    if (error) return notify(error.message);
-
-    await showTasks();
-  });
-}
-
-/* ==========================================
-   ACTIONS - تنفيذ الأزرار
-========================================== */
-
-$("pageBody").addEventListener("click", async event => {
-  const target = event.target.closest("[data-action]");
-  if (!target) return;
-
-  const action = target.dataset.action;
-
-  try {
-    if (action.startsWith("lessons:")) {
-      await showLessons(action.split(":")[1]);
-
-    } else if (action.startsWith("exam:")) {
-      await startExam(action.split(":")[1]);
-
-    } else if (action.startsWith("task:")) {
-      const id = action.split(":")[1];
-
-      const { data, error } = await db
-        .from("rb_study_tasks")
-        .select("completed")
-        .eq("id", id)
-        .eq("user_id", currentUser.id)
-        .single();
-
-      if (error) throw error;
-
-      const result = await db.from("rb_study_tasks")
-        .update({ completed: !data.completed })
-        .eq("id", id)
-        .eq("user_id", currentUser.id);
-
-      if (result.error) throw result.error;
-
-      await showTasks();
-
-    } else if (action.startsWith("progress:")) {
-      const id = action.split(":")[1];
-
-      const { error } = await db.from("rb_lesson_progress")
-        .upsert({
-          user_id: currentUser.id,
-          lesson_id: id,
-          progress: 100,
-          completed: true,
-          last_opened_at: new Date().toISOString()
-        }, {
-          onConflict: "user_id,lesson_id"
-        });
-
-      if (error) throw error;
-
-      notify("تم تسجيل إنجاز الدرس.");
-    }
-
-  } catch (error) {
-    console.error("Action error:", error);
-    notify(error.message);
-  }
-});
-
-/* ==========================================
-   BACK AND LOGOUT
-========================================== */
-
-// العودة للرئيسية
-$("backBtn").addEventListener("click", () => {
-  $("pageContent").classList.add("hidden");
-  window.scrollTo({ top: 0, behavior: "smooth" });
-});
-
-// زر الإشعارات
-$("notificationBtn").addEventListener("click", () => {
-  if (currentUser) {
-    openPage("notifications");
-  } else {
-    notify("سجل الدخول أولاً.");
-  }
-});
-
-// تسجيل الخروج
-$("logoutBtn").addEventListener("click", async () => {
-  const { error } = await db.auth.signOut();
-
-  if (error) return notify(error.message);
-
-  currentUser = null;
-  currentProfile = null;
-
-  $("mainSection").classList.add("hidden");
-  $("authSection").classList.remove("hidden");
-  $("logoutBtn").classList.add("hidden");
-  $("adminPanel").classList.add("hidden");
-  $("pageContent").classList.add("hidden");
-
-  $("loginForm").reset();
-  $("registerForm").reset();
-
-  showMessage("تم تسجيل الخروج بنجاح.", true);
-});
-
-/* ==========================================
-   INITIALIZATION - تشغيل المنصة
-========================================== */
-
-async function initializePlatform() {
-  try {
-    const { data, error } = await db.auth.getSession();
-
-    if (error) throw error;
-
-    if (data.session?.user) {
-      await loadPlatform(data.session.user);
-    }
-
-  } catch (error) {
-    console.error("Initialization error:", error);
-    showMessage("تعذر الاتصال: " + error.message);
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-db.auth.onAuthStateChange((event, session) => {
-  if (event === "SIGNED_OUT") {
-    currentUser = null;
-    currentProfile = null;
+.back-btn {
+  padding: 11px 18px;
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  color: var(--green);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  font-weight: 800;
+}
+
+.back-btn:hover {
+  background: var(--green2);
+  color: white;
+}
+
+.page-content h2, .admin-panel h2 {
+  color: var(--gold);
+  margin-bottom: 18px;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+/* CONTENT CARDS */
+
+.content-box {
+  padding: 20px;
+  background: linear-gradient(145deg,var(--panel2),#111c30);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  margin-top: 14px;
+  transition: .25s;
+  box-shadow: 0 7px 20px rgba(0,0,0,.13);
+}
+
+.content-box:hover {
+  border-color: rgba(22,230,176,.4);
+}
+
+.content-box h3 {
+  color: var(--gold);
+  margin-bottom: 9px;
+  font-size: 17px;
+}
+
+.content-box p {
+  color: var(--muted);
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.content-box button,
+.page-content button,
+.admin-panel button {
+  padding: 11px 18px;
+  margin-top: 12px;
+  background: linear-gradient(135deg,var(--green),var(--green2));
+  border: 0;
+  border-radius: 12px;
+  color: #061a17;
+  font-weight: 900;
+  box-shadow: 0 5px 15px rgba(0,169,135,.15);
+}
+
+.content-box button:hover,
+.page-content button:hover,
+.admin-panel button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 22px rgba(0,169,135,.25);
+}
+
+.content-box a {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 8px 13px;
+  border-radius: 9px;
+  background: rgba(22,230,176,.1);
+}
+
+/* MESSAGES */
+
+.message {
+  text-align: center;
+  margin-top: 15px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 30px 15px;
+  color: var(--muted);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  margin-top: 50px;
+  background: rgba(8,13,27,.5);
+}
+
+footer span {
+  display: block;
+  color: var(--gold);
+  margin-top: 5px;
+}
+
+/* SCROLLBAR */
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #245347;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--green2);
+}
+
+/* MOBILE */
+
+@media(max-width:750px) {
+  main {
+    width: 94%;
+    margin: 20px auto;
   }
-});
 
-initializePlatform();
+  .topbar {
+    padding: 11px 4%;
+    min-height: 70px;
+  }
 
-console.log("رحلة البكالوريا - التطبيق التفاعلي جاهز.");
+  .brand-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 23px;
+  }
+
+  .brand h1 {
+    font-size: 17px;
+  }
+
+  .services-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 11px;
+  }
+
+  .service-card {
+    padding: 15px;
+    min-height: 150px;
+  }
+
+  .service-card span {
+    font-size: 29px;
+  }
+
+  .service-card strong {
+    font-size: 14px;
+  }
+
+  .service-card small {
+    font-size: 10px;
+  }
+
+  .welcome-card {
+    padding: 21px;
+  }
+
+  .welcome-card h2 {
+    font-size: 22px;
+  }
+
+  .welcome-icon {
+    font-size: 46px;
+  }
+
+  .stats-grid {
+    gap: 9px;
+  }
+
+  .stat-card {
+    padding: 15px 5px;
+  }
+
+  .stat-card strong {
+    font-size: 22px;
+  }
+
+  .page-content, .admin-panel {
+    padding: 16px;
+  }
+}
+
+@media(max-width:380px) {
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .auth-card {
+    padding: 21px;
+  }
+
+  .welcome-icon {
+    font-size: 37px;
+  }
+
+  .brand h1 {
+    font-size: 15px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
